@@ -1,0 +1,1101 @@
+{
+  "initialization": {
+    "original_shape": [
+      5000,
+      21
+    ],
+    "cleaned_shape": [
+      5000,
+      21
+    ],
+    "final_shape": [
+      5000,
+      23
+    ],
+    "notebook_copied": true
+  },
+  "dataset_summary": {
+    "total_students": 5000,
+    "raw_columns": 21,
+    "engineered_columns": 28,
+    "duplicates": 0,
+    "missing_values": 0,
+    "feature_stats": [
+      {
+        "column": "age",
+        "mean": 20.5204,
+        "median": 20.0,
+        "std": 2.8704,
+        "min": 16.0,
+        "max": 25.0,
+        "q1": 18.0,
+        "q3": 23.0,
+        "iqr": 5.0,
+        "skewness": -0.0092,
+        "kurtosis": -1.2321
+      },
+      {
+        "column": "study_hours",
+        "mean": 4.5396,
+        "median": 4.53,
+        "std": 1.8217,
+        "min": 0.0,
+        "max": 11.84,
+        "q1": 3.25,
+        "q3": 5.76,
+        "iqr": 2.51,
+        "skewness": 0.0572,
+        "kurtosis": -0.1502
+      },
+      {
+        "column": "self_study_hours",
+        "mean": 2.4787,
+        "median": 2.48,
+        "std": 1.178,
+        "min": 0.0,
+        "max": 7.41,
+        "q1": 1.66,
+        "q3": 3.29,
+        "iqr": 1.63,
+        "skewness": 0.0929,
+        "kurtosis": -0.2851
+      },
+      {
+        "column": "online_classes_hours",
+        "mean": 2.012,
+        "median": 2.01,
+        "std": 0.9839,
+        "min": 0.0,
+        "max": 6.0,
+        "q1": 1.32,
+        "q3": 2.69,
+        "iqr": 1.37,
+        "skewness": 0.1285,
+        "kurtosis": -0.2706
+      },
+      {
+        "column": "social_media_hours",
+        "mean": 2.9981,
+        "median": 2.98,
+        "std": 1.4679,
+        "min": 0.0,
+        "max": 8.28,
+        "q1": 1.99,
+        "q3": 4.03,
+        "iqr": 2.04,
+        "skewness": 0.114,
+        "kurtosis": -0.2099
+      },
+      {
+        "column": "gaming_hours",
+        "mean": 1.5645,
+        "median": 1.49,
+        "std": 1.1108,
+        "min": 0.0,
+        "max": 5.64,
+        "q1": 0.67,
+        "q3": 2.34,
+        "iqr": 1.67,
+        "skewness": 0.4316,
+        "kurtosis": -0.3437
+      },
+      {
+        "column": "sleep_hours",
+        "mean": 7.0165,
+        "median": 7.01,
+        "std": 1.1637,
+        "min": 4.0,
+        "max": 10.0,
+        "q1": 6.2375,
+        "q3": 7.81,
+        "iqr": 1.5725,
+        "skewness": 0.0074,
+        "kurtosis": -0.1457
+      },
+      {
+        "column": "screen_time_hours",
+        "mean": 6.9796,
+        "median": 6.95,
+        "std": 2.4862,
+        "min": 1.0,
+        "max": 15.3,
+        "q1": 5.28,
+        "q3": 8.71,
+        "iqr": 3.43,
+        "skewness": 0.0012,
+        "kurtosis": -0.2321
+      },
+      {
+        "column": "exercise_minutes",
+        "mean": 74.5356,
+        "median": 75.0,
+        "std": 42.9323,
+        "min": 0.0,
+        "max": 149.0,
+        "q1": 37.0,
+        "q3": 112.0,
+        "iqr": 75.0,
+        "skewness": -0.0003,
+        "kurtosis": -1.1894
+      },
+      {
+        "column": "caffeine_intake_mg",
+        "mean": 251.4504,
+        "median": 252.0,
+        "std": 143.8427,
+        "min": 0.0,
+        "max": 499.0,
+        "q1": 129.0,
+        "q3": 376.0,
+        "iqr": 247.0,
+        "skewness": -0.0274,
+        "kurtosis": -1.1886
+      },
+      {
+        "column": "part_time_job",
+        "mean": 0.4982,
+        "median": 0.0,
+        "std": 0.5,
+        "min": 0.0,
+        "max": 1.0,
+        "q1": 0.0,
+        "q3": 1.0,
+        "iqr": 1.0,
+        "skewness": 0.0072,
+        "kurtosis": -2.0007
+      },
+      {
+        "column": "upcoming_deadline",
+        "mean": 0.5014,
+        "median": 1.0,
+        "std": 0.5,
+        "min": 0.0,
+        "max": 1.0,
+        "q1": 0.0,
+        "q3": 1.0,
+        "iqr": 1.0,
+        "skewness": -0.0056,
+        "kurtosis": -2.0008
+      },
+      {
+        "column": "mental_health_score",
+        "mean": 5.5074,
+        "median": 5.0,
+        "std": 2.8691,
+        "min": 1.0,
+        "max": 10.0,
+        "q1": 3.0,
+        "q3": 8.0,
+        "iqr": 5.0,
+        "skewness": 0.0098,
+        "kurtosis": -1.2288
+      },
+      {
+        "column": "focus_index",
+        "mean": 29.4316,
+        "median": 29.43,
+        "std": 9.9629,
+        "min": 1.0,
+        "max": 63.48,
+        "q1": 22.5675,
+        "q3": 36.2425,
+        "iqr": 13.675,
+        "skewness": 0.0321,
+        "kurtosis": -0.1619
+      },
+      {
+        "column": "burnout_level",
+        "mean": 45.6153,
+        "median": 45.69,
+        "std": 14.2466,
+        "min": 1.0,
+        "max": 97.58,
+        "q1": 35.7275,
+        "q3": 55.3525,
+        "iqr": 19.625,
+        "skewness": 0.0476,
+        "kurtosis": -0.1639
+      },
+      {
+        "column": "productivity_score",
+        "mean": 37.2677,
+        "median": 36.86,
+        "std": 16.8494,
+        "min": 1.0,
+        "max": 98.02,
+        "q1": 25.29,
+        "q3": 49.1425,
+        "iqr": 23.8525,
+        "skewness": 0.0897,
+        "kurtosis": -0.3764
+      },
+      {
+        "column": "exam_score",
+        "mean": 18.8038,
+        "median": 18.01,
+        "std": 12.1308,
+        "min": 1.0,
+        "max": 64.09,
+        "q1": 9.3375,
+        "q3": 27.4,
+        "iqr": 18.0625,
+        "skewness": 0.3761,
+        "kurtosis": -0.4472
+      }
+    ],
+    "feature_ranges": {
+      "age": {
+        "min": 16.0,
+        "max": 25.0,
+        "mean": 20.52,
+        "median": 20.0
+      },
+      "study_hours": {
+        "min": 0.0,
+        "max": 11.84,
+        "mean": 4.54,
+        "median": 4.53
+      },
+      "self_study_hours": {
+        "min": 0.0,
+        "max": 7.41,
+        "mean": 2.48,
+        "median": 2.48
+      },
+      "online_classes_hours": {
+        "min": 0.0,
+        "max": 6.0,
+        "mean": 2.01,
+        "median": 2.01
+      },
+      "social_media_hours": {
+        "min": 0.0,
+        "max": 8.28,
+        "mean": 3.0,
+        "median": 2.98
+      },
+      "gaming_hours": {
+        "min": 0.0,
+        "max": 5.64,
+        "mean": 1.56,
+        "median": 1.49
+      },
+      "sleep_hours": {
+        "min": 4.0,
+        "max": 10.0,
+        "mean": 7.02,
+        "median": 7.01
+      },
+      "screen_time_hours": {
+        "min": 1.0,
+        "max": 15.3,
+        "mean": 6.98,
+        "median": 6.95
+      },
+      "exercise_minutes": {
+        "min": 0.0,
+        "max": 149.0,
+        "mean": 74.54,
+        "median": 75.0
+      },
+      "caffeine_intake_mg": {
+        "min": 0.0,
+        "max": 499.0,
+        "mean": 251.45,
+        "median": 252.0
+      },
+      "part_time_job": {
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.5,
+        "median": 0.0
+      },
+      "upcoming_deadline": {
+        "min": 0.0,
+        "max": 1.0,
+        "mean": 0.5,
+        "median": 1.0
+      },
+      "mental_health_score": {
+        "min": 1.0,
+        "max": 10.0,
+        "mean": 5.51,
+        "median": 5.0
+      },
+      "focus_index": {
+        "min": 1.0,
+        "max": 63.48,
+        "mean": 29.43,
+        "median": 29.43
+      },
+      "burnout_level": {
+        "min": 1.0,
+        "max": 97.58,
+        "mean": 45.62,
+        "median": 45.69
+      },
+      "productivity_score": {
+        "min": 1.0,
+        "max": 98.02,
+        "mean": 37.27,
+        "median": 36.86
+      },
+      "exam_score": {
+        "min": 1.0,
+        "max": 64.09,
+        "mean": 18.8,
+        "median": 18.01
+      }
+    },
+    "categorical_summary": {
+      "gender": [
+        {
+          "label": "Male",
+          "count": 1719,
+          "pct": 34.38
+        },
+        {
+          "label": "Other",
+          "count": 1651,
+          "pct": 33.02
+        },
+        {
+          "label": "Female",
+          "count": 1630,
+          "pct": 32.6
+        }
+      ],
+      "academic_level": [
+        {
+          "label": "Postgraduate",
+          "count": 1687,
+          "pct": 33.74
+        },
+        {
+          "label": "High School",
+          "count": 1672,
+          "pct": 33.44
+        },
+        {
+          "label": "Undergraduate",
+          "count": 1641,
+          "pct": 32.82
+        }
+      ],
+      "internet_quality": [
+        {
+          "label": "Good",
+          "count": 1722,
+          "pct": 34.44
+        },
+        {
+          "label": "Poor",
+          "count": 1640,
+          "pct": 32.8
+        },
+        {
+          "label": "Average",
+          "count": 1638,
+          "pct": 32.76
+        }
+      ],
+      "part_time_job": [
+        {
+          "label": "0",
+          "count": 2509,
+          "pct": 50.18
+        },
+        {
+          "label": "1",
+          "count": 2491,
+          "pct": 49.82
+        }
+      ],
+      "upcoming_deadline": [
+        {
+          "label": "1",
+          "count": 2507,
+          "pct": 50.14
+        },
+        {
+          "label": "0",
+          "count": 2493,
+          "pct": 49.86
+        }
+      ],
+      "sleep_category": [
+        {
+          "label": "Recommended (6-8h)",
+          "count": 3048,
+          "pct": 60.96
+        },
+        {
+          "label": "Extended (>8h)",
+          "count": 1003,
+          "pct": 20.06
+        },
+        {
+          "label": "Short (<6h)",
+          "count": 949,
+          "pct": 18.98
+        }
+      ],
+      "exercise_category": [
+        {
+          "label": "High (>60m)",
+          "count": 2965,
+          "pct": 59.3
+        },
+        {
+          "label": "Moderate (30-60m)",
+          "count": 1061,
+          "pct": 21.22
+        },
+        {
+          "label": "Low (<30m)",
+          "count": 974,
+          "pct": 19.48
+        }
+      ],
+      "productivity_category": [
+        {
+          "label": "Moderate (30-60)",
+          "count": 2834,
+          "pct": 56.68
+        },
+        {
+          "label": "Low (<30)",
+          "count": 1698,
+          "pct": 33.96
+        },
+        {
+          "label": "High (>=60)",
+          "count": 468,
+          "pct": 9.36
+        }
+      ]
+    }
+  },
+  "feature_engineering": {
+    "shape": [
+      5000,
+      28
+    ],
+    "domain_checks": {
+      "corr_study_vs_self_study": -0.0039,
+      "max_total_study_hours": 15.15,
+      "screen_always_covers_social_plus_gaming": false,
+      "rows_where_screen_lt_social_plus_gaming": 1115,
+      "corr_screen_vs_social": -0.0164,
+      "corr_screen_vs_gaming": -0.0054,
+      "rows_activity_sum_gt_24h": 718,
+      "max_reported_activity_sum_h": 33.01
+    },
+    "documented_features": [
+      {
+        "name": "total_study_hours",
+        "formula": "study_hours + self_study_hours",
+        "type": "Numerical",
+        "leakage_safe_for_ml": true,
+        "rationale": "Verified low correlation (r=-0.0039) and max=15.15h <= 24h; measures total active study investment."
+      },
+      {
+        "name": "digital_distraction_hours",
+        "formula": "social_media_hours + gaming_hours",
+        "type": "Numerical",
+        "leakage_safe_for_ml": true,
+        "rationale": "Aggregates daily recreational digital entertainment hours."
+      },
+      {
+        "name": "study_screen_ratio",
+        "formula": "total_study_hours / max(screen_time_hours, 1e-6)",
+        "type": "Numerical",
+        "leakage_safe_for_ml": true,
+        "rationale": "Measures study effort relative to total screen exposure with safe zero-division handling."
+      },
+      {
+        "name": "study_time_percentage",
+        "formula": "(total_study_hours / (total_study_hours + online_classes_hours + digital_distraction_hours + sleep_hours)) * 100",
+        "type": "Numerical",
+        "leakage_safe_for_ml": true,
+        "rationale": "Excludes screen_time_hours (which overlaps independently in 1115 rows) to avoid double-counting."
+      },
+      {
+        "name": "sleep_category",
+        "formula": "Short (<6h), Recommended (6-8h), Extended (>8h)",
+        "type": "Ordinal Categorical",
+        "leakage_safe_for_ml": true,
+        "rationale": "Groups nightly sleep duration against standard adolescent/young-adult sleep thresholds."
+      },
+      {
+        "name": "exercise_category",
+        "formula": "Low (<30m), Moderate (30-60m), High (>60m)",
+        "type": "Ordinal Categorical",
+        "leakage_safe_for_ml": true,
+        "rationale": "Buckets daily physical activity against WHO 30/60-minute daily thresholds."
+      },
+      {
+        "name": "productivity_category",
+        "formula": "Low (<30), Moderate (30-60), High (>=60)",
+        "type": "Analytics Categorical",
+        "leakage_safe_for_ml": false,
+        "rationale": "Target-derived label for dashboard analytics ONLY; strictly excluded from all ML model inputs to prevent target leakage."
+      }
+    ]
+  },
+  "productivity_model": {
+    "target": "productivity_score",
+    "target_label": "Productivity Score",
+    "selected_model": "Linear Regression",
+    "best_metrics": {
+      "model": "Linear Regression",
+      "cv_r2_mean": 0.9155,
+      "cv_r2_std": 0.005,
+      "cv_mae_mean": 3.9301,
+      "cv_rmse_mean": 4.9389,
+      "test_mae": 4.1304,
+      "test_mse": 25.0977,
+      "test_rmse": 5.0098,
+      "test_r2": 0.9036
+    },
+    "all_models": [
+      {
+        "model": "Linear Regression",
+        "cv_r2_mean": 0.9155,
+        "cv_r2_std": 0.005,
+        "cv_mae_mean": 3.9301,
+        "cv_rmse_mean": 4.9389,
+        "test_mae": 4.1304,
+        "test_mse": 25.0977,
+        "test_rmse": 5.0098,
+        "test_r2": 0.9036
+      },
+      {
+        "model": "Decision Tree",
+        "cv_r2_mean": 0.8301,
+        "cv_r2_std": 0.007,
+        "cv_mae_mean": 5.5729,
+        "cv_rmse_mean": 7.0071,
+        "test_mae": 5.6141,
+        "test_mse": 50.3693,
+        "test_rmse": 7.0971,
+        "test_r2": 0.8066
+      },
+      {
+        "model": "Random Forest",
+        "cv_r2_mean": 0.887,
+        "cv_r2_std": 0.0025,
+        "cv_mae_mean": 4.5537,
+        "cv_rmse_mean": 5.7146,
+        "test_mae": 4.5757,
+        "test_mse": 32.2246,
+        "test_rmse": 5.6767,
+        "test_r2": 0.8763
+      },
+      {
+        "model": "Gradient Boosting",
+        "cv_r2_mean": 0.9022,
+        "cv_r2_std": 0.0033,
+        "cv_mae_mean": 4.2472,
+        "cv_rmse_mean": 5.3171,
+        "test_mae": 4.3421,
+        "test_mse": 28.3048,
+        "test_rmse": 5.3202,
+        "test_r2": 0.8913
+      },
+      {
+        "model": "XGBoost",
+        "cv_r2_mean": 0.9032,
+        "cv_r2_std": 0.0035,
+        "cv_mae_mean": 4.2226,
+        "cv_rmse_mean": 5.2881,
+        "test_mae": 4.3365,
+        "test_mse": 28.1101,
+        "test_rmse": 5.3019,
+        "test_r2": 0.8921
+      }
+    ],
+    "feature_importance": [
+      {
+        "feature": "mental_health_score",
+        "importance": 8.4688,
+        "normalized_importance": 0.270371
+      },
+      {
+        "feature": "study_hours",
+        "importance": 5.972444,
+        "normalized_importance": 0.190674
+      },
+      {
+        "feature": "focus_index",
+        "importance": 4.110833,
+        "normalized_importance": 0.131241
+      },
+      {
+        "feature": "total_study_hours",
+        "importance": 4.008698,
+        "normalized_importance": 0.12798
+      },
+      {
+        "feature": "burnout_level",
+        "importance": 3.884866,
+        "normalized_importance": 0.124027
+      },
+      {
+        "feature": "self_study_hours",
+        "importance": 1.884903,
+        "normalized_importance": 0.060177
+      },
+      {
+        "feature": "part_time_job",
+        "importance": 0.739404,
+        "normalized_importance": 0.023606
+      },
+      {
+        "feature": "study_time_percentage",
+        "importance": 0.558781,
+        "normalized_importance": 0.017839
+      },
+      {
+        "feature": "upcoming_deadline",
+        "importance": 0.292931,
+        "normalized_importance": 0.009352
+      },
+      {
+        "feature": "exercise_category",
+        "importance": 0.218265,
+        "normalized_importance": 0.006968
+      },
+      {
+        "feature": "sleep_category",
+        "importance": 0.213771,
+        "normalized_importance": 0.006825
+      },
+      {
+        "feature": "online_classes_hours",
+        "importance": 0.163565,
+        "normalized_importance": 0.005222
+      },
+      {
+        "feature": "internet_quality",
+        "importance": 0.149093,
+        "normalized_importance": 0.00476
+      },
+      {
+        "feature": "caffeine_intake_mg",
+        "importance": 0.132749,
+        "normalized_importance": 0.004238
+      },
+      {
+        "feature": "social_media_hours",
+        "importance": 0.104828,
+        "normalized_importance": 0.003347
+      },
+      {
+        "feature": "gaming_hours",
+        "importance": 0.092621,
+        "normalized_importance": 0.002957
+      },
+      {
+        "feature": "study_screen_ratio",
+        "importance": 0.064461,
+        "normalized_importance": 0.002058
+      },
+      {
+        "feature": "exercise_minutes",
+        "importance": 0.063406,
+        "normalized_importance": 0.002024
+      },
+      {
+        "feature": "screen_time_hours",
+        "importance": 0.048207,
+        "normalized_importance": 0.001539
+      },
+      {
+        "feature": "gender_Female",
+        "importance": 0.033128,
+        "normalized_importance": 0.001058
+      },
+      {
+        "feature": "sleep_hours",
+        "importance": 0.030295,
+        "normalized_importance": 0.000967
+      },
+      {
+        "feature": "digital_distraction_hours",
+        "importance": 0.027818,
+        "normalized_importance": 0.000888
+      },
+      {
+        "feature": "age",
+        "importance": 0.021745,
+        "normalized_importance": 0.000694
+      },
+      {
+        "feature": "gender_Male",
+        "importance": 0.019998,
+        "normalized_importance": 0.000638
+      },
+      {
+        "feature": "gender_Other",
+        "importance": 0.013129,
+        "normalized_importance": 0.000419
+      },
+      {
+        "feature": "academic_level",
+        "importance": 0.004129,
+        "normalized_importance": 0.000132
+      }
+    ],
+    "train_size": 4000,
+    "test_size": 1000,
+    "baseline_mean": 37.3588,
+    "charts": [
+      "prod_actual_vs_predicted.png",
+      "prod_residual_distribution.png",
+      "prod_residual_vs_predicted.png",
+      "prod_model_comparison.png",
+      "prod_feature_importance.png"
+    ],
+    "model_path": "productivity_pipeline.joblib"
+  },
+  "exam_model": {
+    "target": "exam_score",
+    "target_label": "Exam Score",
+    "selected_model": "Linear Regression",
+    "best_metrics": {
+      "model": "Linear Regression",
+      "cv_r2_mean": 0.8033,
+      "cv_r2_std": 0.0119,
+      "cv_mae_mean": 4.3159,
+      "cv_rmse_mean": 5.4193,
+      "test_mae": 4.3645,
+      "test_mse": 30.2217,
+      "test_rmse": 5.4974,
+      "test_r2": 0.7782
+    },
+    "all_models": [
+      {
+        "model": "Linear Regression",
+        "cv_r2_mean": 0.8033,
+        "cv_r2_std": 0.0119,
+        "cv_mae_mean": 4.3159,
+        "cv_rmse_mean": 5.4193,
+        "test_mae": 4.3645,
+        "test_mse": 30.2217,
+        "test_rmse": 5.4974,
+        "test_r2": 0.7782
+      },
+      {
+        "model": "Decision Tree",
+        "cv_r2_mean": 0.6956,
+        "cv_r2_std": 0.0131,
+        "cv_mae_mean": 5.2943,
+        "cv_rmse_mean": 6.745,
+        "test_mae": 5.2281,
+        "test_mse": 45.4026,
+        "test_rmse": 6.7381,
+        "test_r2": 0.6668
+      },
+      {
+        "model": "Random Forest",
+        "cv_r2_mean": 0.784,
+        "cv_r2_std": 0.01,
+        "cv_mae_mean": 4.488,
+        "cv_rmse_mean": 5.6803,
+        "test_mae": 4.5533,
+        "test_mse": 33.4194,
+        "test_rmse": 5.781,
+        "test_r2": 0.7547
+      },
+      {
+        "model": "Gradient Boosting",
+        "cv_r2_mean": 0.8004,
+        "cv_r2_std": 0.0107,
+        "cv_mae_mean": 4.3129,
+        "cv_rmse_mean": 5.4597,
+        "test_mae": 4.3523,
+        "test_mse": 30.5571,
+        "test_rmse": 5.5278,
+        "test_r2": 0.7757
+      },
+      {
+        "model": "XGBoost",
+        "cv_r2_mean": 0.8,
+        "cv_r2_std": 0.009,
+        "cv_mae_mean": 4.3174,
+        "cv_rmse_mean": 5.4664,
+        "test_mae": 4.3677,
+        "test_mse": 30.6822,
+        "test_rmse": 5.5392,
+        "test_r2": 0.7748
+      }
+    ],
+    "feature_importance": [
+      {
+        "feature": "focus_index",
+        "importance": 4.601575,
+        "normalized_importance": 0.169295
+      },
+      {
+        "feature": "burnout_level",
+        "importance": 4.509807,
+        "normalized_importance": 0.165919
+      },
+      {
+        "feature": "mental_health_score",
+        "importance": 4.094096,
+        "normalized_importance": 0.150624
+      },
+      {
+        "feature": "study_hours",
+        "importance": 3.65135,
+        "normalized_importance": 0.134336
+      },
+      {
+        "feature": "total_study_hours",
+        "importance": 2.843886,
+        "normalized_importance": 0.104628
+      },
+      {
+        "feature": "study_time_percentage",
+        "importance": 2.672406,
+        "normalized_importance": 0.09832
+      },
+      {
+        "feature": "sleep_hours",
+        "importance": 0.767259,
+        "normalized_importance": 0.028228
+      },
+      {
+        "feature": "online_classes_hours",
+        "importance": 0.581669,
+        "normalized_importance": 0.0214
+      },
+      {
+        "feature": "self_study_hours",
+        "importance": 0.43031,
+        "normalized_importance": 0.015831
+      },
+      {
+        "feature": "digital_distraction_hours",
+        "importance": 0.395441,
+        "normalized_importance": 0.014549
+      },
+      {
+        "feature": "social_media_hours",
+        "importance": 0.341074,
+        "normalized_importance": 0.012548
+      },
+      {
+        "feature": "upcoming_deadline",
+        "importance": 0.324349,
+        "normalized_importance": 0.011933
+      },
+      {
+        "feature": "sleep_category",
+        "importance": 0.321094,
+        "normalized_importance": 0.011813
+      },
+      {
+        "feature": "study_screen_ratio",
+        "importance": 0.278037,
+        "normalized_importance": 0.010229
+      },
+      {
+        "feature": "part_time_job",
+        "importance": 0.268389,
+        "normalized_importance": 0.009874
+      },
+      {
+        "feature": "gender_Other",
+        "importance": 0.221924,
+        "normalized_importance": 0.008165
+      },
+      {
+        "feature": "gaming_hours",
+        "importance": 0.204626,
+        "normalized_importance": 0.007528
+      },
+      {
+        "feature": "gender_Female",
+        "importance": 0.199546,
+        "normalized_importance": 0.007341
+      },
+      {
+        "feature": "screen_time_hours",
+        "importance": 0.184243,
+        "normalized_importance": 0.006778
+      },
+      {
+        "feature": "exercise_category",
+        "importance": 0.094937,
+        "normalized_importance": 0.003493
+      },
+      {
+        "feature": "exercise_minutes",
+        "importance": 0.067856,
+        "normalized_importance": 0.002496
+      },
+      {
+        "feature": "academic_level",
+        "importance": 0.059628,
+        "normalized_importance": 0.002194
+      },
+      {
+        "feature": "caffeine_intake_mg",
+        "importance": 0.026857,
+        "normalized_importance": 0.000988
+      },
+      {
+        "feature": "gender_Male",
+        "importance": 0.022377,
+        "normalized_importance": 0.000823
+      },
+      {
+        "feature": "age",
+        "importance": 0.014156,
+        "normalized_importance": 0.000521
+      },
+      {
+        "feature": "internet_quality",
+        "importance": 0.003924,
+        "normalized_importance": 0.000144
+      }
+    ],
+    "train_size": 4000,
+    "test_size": 1000,
+    "baseline_mean": 18.8822,
+    "charts": [
+      "exam_actual_vs_predicted.png",
+      "exam_residual_distribution.png",
+      "exam_residual_vs_predicted.png",
+      "exam_model_comparison.png",
+      "exam_feature_importance.png"
+    ],
+    "model_path": "exam_score_pipeline.joblib"
+  },
+  "clustering": {
+    "selected_k": 3,
+    "selection_rationale": "K=2 achieves highest raw Silhouette (0.185), while K=3 (Silhouette=0.1258) marks the Elbow inflection and produces three clearly actionable, balanced student archetypes (~33% each) with distinct study, focus, and outcome levels.",
+    "profiles": [
+      {
+        "cluster_id": 2,
+        "cluster_name": "High Productivity Group",
+        "count": 1686,
+        "percentage": 33.72,
+        "means": {
+          "study_hours": 6.08,
+          "self_study_hours": 2.36,
+          "sleep_hours": 7.3,
+          "screen_time_hours": 6.96,
+          "exercise_minutes": 82.13,
+          "focus_index": 37.94,
+          "productivity_score": 54.27,
+          "exam_score": 30.06,
+          "burnout_level": 42.54
+        }
+      },
+      {
+        "cluster_id": 1,
+        "cluster_name": "Moderate Productivity Group",
+        "count": 1646,
+        "percentage": 32.92,
+        "means": {
+          "study_hours": 4.19,
+          "self_study_hours": 3.26,
+          "sleep_hours": 6.88,
+          "screen_time_hours": 6.45,
+          "exercise_minutes": 58.71,
+          "focus_index": 30.14,
+          "productivity_score": 35.12,
+          "exam_score": 17.32,
+          "burnout_level": 46.42
+        }
+      },
+      {
+        "cluster_id": 0,
+        "cluster_name": "Improvement Opportunity Group",
+        "count": 1668,
+        "percentage": 33.36,
+        "means": {
+          "study_hours": 3.33,
+          "self_study_hours": 1.83,
+          "sleep_hours": 6.86,
+          "screen_time_hours": 7.53,
+          "exercise_minutes": 82.48,
+          "focus_index": 20.13,
+          "productivity_score": 22.2,
+          "exam_score": 8.89,
+          "burnout_level": 47.93
+        }
+      }
+    ]
+  },
+  "shap_overview": {
+    "productivity_top_5": [
+      {
+        "feature": "mental_health_score",
+        "mean_abs_shap": 7.5128,
+        "importance_pct": 29.61,
+        "mean_shap": -0.2019
+      },
+      {
+        "feature": "study_hours",
+        "mean_abs_shap": 4.7994,
+        "importance_pct": 18.91,
+        "mean_shap": 0.2088
+      },
+      {
+        "feature": "total_study_hours",
+        "mean_abs_shap": 3.3026,
+        "importance_pct": 13.01,
+        "mean_shap": 0.2676
+      },
+      {
+        "feature": "focus_index",
+        "mean_abs_shap": 3.1764,
+        "importance_pct": 12.52,
+        "mean_shap": 0.1626
+      },
+      {
+        "feature": "burnout_level",
+        "mean_abs_shap": 3.0584,
+        "importance_pct": 12.05,
+        "mean_shap": 0.0645
+      }
+    ],
+    "exam_top_5": [
+      {
+        "feature": "mental_health_score",
+        "mean_abs_shap": 3.6319,
+        "importance_pct": 16.81,
+        "mean_shap": -0.0976
+      },
+      {
+        "feature": "focus_index",
+        "mean_abs_shap": 3.5556,
+        "importance_pct": 16.45,
+        "mean_shap": 0.182
+      },
+      {
+        "feature": "burnout_level",
+        "mean_abs_shap": 3.5503,
+        "importance_pct": 16.43,
+        "mean_shap": 0.0749
+      },
+      {
+        "feature": "study_hours",
+        "mean_abs_shap": 2.9342,
+        "importance_pct": 13.58,
+        "mean_shap": 0.1277
+      },
+      {
+        "feature": "total_study_hours",
+        "mean_abs_shap": 2.343,
+        "importance_pct": 10.84,
+        "mean_shap": 0.1898
+      }
+    ]
+  }
+}

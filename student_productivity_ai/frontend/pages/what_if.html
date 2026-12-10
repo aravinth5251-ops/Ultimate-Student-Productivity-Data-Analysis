@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>What-If Simulator – Student Productivity AI</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/assets/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <div class="page-title">
+            <h1>Interactive What-If Simulator</h1>
+            <p>Explore hypothetical scenario changes using the trained Joblib ML models</p>
+          </div>
+        </div>
+        <div class="api-pill"><span class="api-dot"></span>Live Model Simulation</div>
+      </header>
+
+      <main class="content">
+        <div id="whatif-status"></div>
+
+        <!-- Student Selector -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2>1. Baseline Student Selection</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <label for="wi-sid" style="font-size:0.85rem;font-weight:600;">Student ID:</label>
+              <input type="number" id="wi-sid" min="1" max="5000" value="1" style="width:110px;" />
+              <button id="wi-load-btn" class="btn btn-primary">Load Student</button>
+              <button id="wi-reset-btn" class="btn btn-secondary">Reset to Original</button>
+            </div>
+          </div>
+          <div id="wi-warn-box"></div>
+          <div class="alert alert-info" style="margin-bottom:0;">
+            <strong>Hypothetical Disclaimer:</strong> Adjusting a slider sends modified values (while preserving all other attributes) to the saved ML prediction pipeline. Results show a statistical model estimate, not causal proof or guaranteed academic improvement.
+          </div>
+        </div>
+
+        <!-- Prediction Comparison Cards & Chart -->
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Original vs. Hypothetical Predictions</h3></div>
+            <div class="grid-2" id="wi-compare-cards"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Before vs. After Comparison Chart</h3></div>
+            <div class="chart-box" style="min-height: 230px;"><canvas id="whatIfChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- 9 Interactive Sliders + Numeric Inputs -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2>2. Hypothetical Scenario Controls</h2>
+            <button id="wi-sim-btn" class="btn btn-emerald">Simulate What-If Scenario</button>
+          </div>
+          <div id="sliders-grid" class="form-grid"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+  <script>
+    (async function () {
+      const { apiGet, apiPost, renderSidebar, showLoading, showError, esc } = window.SP_APP;
+      renderSidebar("nav-whatif");
+
+      const statusEl = document.getElementById("whatif-status");
+      const warnEl = document.getElementById("wi-warn-box");
+      const SLIDER_SPECS = [
+        { key: "study_hours", label: "Study Hours (hrs/day)", min: 0, max: 16, step: 0.1, trainMax: 11.84 },
+        { key: "self_study_hours", label: "Self-Study Hours (hrs/day)", min: 0, max: 12, step: 0.1, trainMax: 7.41 },
+        { key: "sleep_hours", label: "Sleep Hours (hrs/night)", min: 2, max: 12, step: 0.1, trainMin: 4.0, trainMax: 10.0 },
+        { key: "social_media_hours", label: "Social Media Hours (hrs/day)", min: 0, max: 12, step: 0.1, trainMax: 8.28 },
+        { key: "gaming_hours", label: "Gaming Hours (hrs/day)", min: 0, max: 10, step: 0.1, trainMax: 5.64 },
+        { key: "screen_time_hours", label: "Screen Time Hours (hrs/day)", min: 0, max: 20, step: 0.1, trainMin: 1.0, trainMax: 15.3 },
+        { key: "exercise_minutes", label: "Exercise Minutes (min/day)", min: 0, max: 240, step: 1, trainMax: 149 },
+        { key: "caffeine_intake_mg", label: "Caffeine Intake (mg/day)", min: 0, max: 800, step: 5, trainMax: 499 },
+        { key: "focus_index", label: "Focus Index (0–100)", min: 0, max: 100, step: 0.5, trainMin: 1.0, trainMax: 63.48 },
+      ];
+
+      let currentStudentId = 1;
+      let originalValues = {};
+      let chartInstance = null;
+
+      function buildControls(studentData) {
+        const grid = document.getElementById("sliders-grid");
+        grid.innerHTML = SLIDER_SPECS.map((s) => {
+          const val = studentData[s.key];
+          return `
+            <div class="field" style="background:var(--bg-subtle);padding:12px;border-radius:10px;border:1px solid var(--border);">
+              <label>
+                <span>${esc(s.label)}</span>
+                <span class="mono" style="color:var(--text-muted);">Orig: ${val}</span>
+              </label>
+              <div style="display:flex;gap:10px;align-items:center;">
+                <input type="range" id="range-${s.key}" min="${s.min}" max="${s.max}" step="${s.step}" value="${val}" />
+                <input type="number" id="num-${s.key}" min="0" max="2000" step="${s.step}" value="${val}" style="width:86px;" />
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        SLIDER_SPECS.forEach((s) => {
+          const rEl = document.getElementById(`range-${s.key}`);
+          const nEl = document.getElementById(`num-${s.key}`);
+          rEl.addEventListener("input", () => { nEl.value = rEl.value; });
+          nEl.addEventListener("input", () => {
+            const v = parseFloat(nEl.value);
+            if (!Number.isNaN(v)) rEl.value = Math.min(Math.max(v, s.min), s.max);
+          });
+        });
+      }
+
+      function renderComparison(sim) {
+        const pSign = sim.productivity_difference >= 0 ? "+" : "";
+        const eSign = sim.exam_difference >= 0 ? "+" : "";
+        const pColor = sim.productivity_difference >= 0 ? "var(--emerald)" : "var(--rose)";
+        const eColor = sim.exam_difference >= 0 ? "var(--emerald)" : "var(--rose)";
+
+        document.getElementById("wi-compare-cards").innerHTML = `
+          <div class="kpi-card">
+            <div class="kpi-label">Productivity Score</div>
+            <div class="kpi-val mono">${sim.original_productivity.toFixed(2)} &rarr; ${sim.hypothetical_productivity.toFixed(2)}</div>
+            <div class="kpi-sub">Difference: <strong class="mono" style="color:${pColor};">${pSign}${sim.productivity_difference.toFixed(2)} pts</strong></div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Exam Score</div>
+            <div class="kpi-val mono">${sim.original_exam.toFixed(2)} &rarr; ${sim.hypothetical_exam.toFixed(2)}</div>
+            <div class="kpi-sub">Difference: <strong class="mono" style="color:${eColor};">${eSign}${sim.exam_difference.toFixed(2)} pts</strong></div>
+          </div>
+        `;
+
+        if (sim.out_of_range_warnings && sim.out_of_range_warnings.length > 0) {
+          warnEl.innerHTML = `<div class="alert alert-warn"><strong>Training Range Warning:</strong> ${sim.out_of_range_warnings.map(esc).join(" ")}</div>`;
+        } else {
+          warnEl.innerHTML = "";
+        }
+
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(document.getElementById("whatIfChart"), {
+          type: "bar",
+          data: {
+            labels: ["Predicted Productivity", "Predicted Exam Score"],
+            datasets: [
+              { label: "Original", data: [sim.original_productivity, sim.original_exam], backgroundColor: "#64748B", borderRadius: 6 },
+              { label: "Hypothetical", data: [sim.hypothetical_productivity, sim.hypothetical_exam], backgroundColor: "#2563EB", borderRadius: 6 },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, max: 100 } },
+          },
+        });
+      }
+
+      async function simulate() {
+        showLoading(statusEl, "Running What-If prediction on saved pipelines...");
+        try {
+          const overrides = {};
+          SLIDER_SPECS.forEach((s) => {
+            const val = parseFloat(document.getElementById(`num-${s.key}`).value);
+            if (!Number.isNaN(val)) {
+              overrides[s.key] = (s.key === "exercise_minutes" || s.key === "caffeine_intake_mg") ? Math.round(val) : val;
+            }
+          });
+          const sim = await apiPost("/api/what-if", { student_id: currentStudentId, overrides });
+          statusEl.innerHTML = "";
+          renderComparison(sim);
+        } catch (err) {
+          showError(statusEl, err.message);
+        }
+      }
+
+      async function loadStudent(id) {
+        showLoading(statusEl, `Loading Student #${id} for What-If simulation...`);
+        try {
+          const detail = await apiGet(`/api/student/${id}`);
+          statusEl.innerHTML = "";
+          currentStudentId = id;
+          originalValues = detail.student_data;
+          buildControls(originalValues);
+          await simulate();
+        } catch (err) {
+          showError(statusEl, err.message);
+        }
+      }
+
+      document.getElementById("wi-load-btn").addEventListener("click", () => {
+        const sid = parseInt(document.getElementById("wi-sid").value, 10);
+        if (!sid || sid < 1) return showError(statusEl, "Enter a valid Student ID.");
+        loadStudent(sid);
+      });
+
+      document.getElementById("wi-reset-btn").addEventListener("click", async () => {
+        buildControls(originalValues);
+        await simulate();
+      });
+
+      document.getElementById("wi-sim-btn").addEventListener("click", simulate);
+
+      await loadStudent(1);
+    })();
+  </script>
+</body>
+</html>

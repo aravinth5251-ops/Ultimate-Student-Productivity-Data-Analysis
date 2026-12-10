@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Clustering – Student Productivity AI</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/assets/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <div class="page-title">
+            <h1>K-Means Student Clustering</h1>
+            <p>Elbow method, Silhouette evaluation, PCA 2D projection &amp; behavioral student groups</p>
+          </div>
+        </div>
+        <div class="api-pill"><span class="api-dot"></span>K = 3 Clusters</div>
+      </header>
+
+      <main class="content">
+        <div id="cluster-status"></div>
+        <div id="cluster-rationale" class="alert alert-info"></div>
+
+        <!-- Cluster Profile Cards -->
+        <div class="grid-3" id="cluster-cards" style="margin-bottom: 20px;"></div>
+
+        <!-- Interactive Chart.js PCA Scatter & Elbow/Silhouette -->
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Interactive PCA 2D Cluster Scatter</h2>
+              <span id="pca-var-badge" class="badge badge-indigo">PCA</span>
+            </div>
+            <div class="chart-box" style="min-height: 360px;">
+              <canvas id="pcaScatterChart"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Elbow Inertia &amp; Silhouette Score (K = 2..8)</h2>
+              <span class="badge badge-blue">Evaluation</span>
+            </div>
+            <div class="chart-box" style="min-height: 360px;">
+              <canvas id="elbowChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cluster Profiles Table -->
+        <div class="panel">
+          <div class="panel-head"><h3>Cluster Mean Feature Profiles</h3></div>
+          <div class="table-wrap">
+            <table id="cluster-table">
+              <thead>
+                <tr>
+                  <th>Cluster Name</th>
+                  <th>Students</th>
+                  <th>Share</th>
+                  <th>Study Hrs</th>
+                  <th>Self-Study</th>
+                  <th>Sleep Hrs</th>
+                  <th>Screen Time</th>
+                  <th>Exercise (m)</th>
+                  <th>Focus Index</th>
+                  <th>Productivity</th>
+                  <th>Exam Score</th>
+                  <th>Burnout</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Matplotlib/Seaborn High-Res Saved Clustering Charts -->
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Cluster Size &amp; Productivity Comparison</h3></div>
+            <div class="img-frame"><img src="/assets/charts/clustering_distribution.png" alt="Cluster Distribution" /></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Elbow &amp; Silhouette Diagnostic Plot</h3></div>
+            <div class="img-frame"><img src="/assets/charts/clustering_elbow_silhouette.png" alt="Elbow and Silhouette Plot" /></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+  <script>
+    (async function () {
+      const { apiGet, renderSidebar, showLoading, showError, esc } = window.SP_APP;
+      renderSidebar("nav-clustering");
+      const statusEl = document.getElementById("cluster-status");
+      showLoading(statusEl, "Loading K-Means cluster assignments and PCA projections...");
+
+      try {
+        const res = await apiGet("/api/clusters?sample_points=900");
+        statusEl.innerHTML = "";
+        const sum = res.summary;
+        document.getElementById("cluster-rationale").innerHTML =
+          `<strong>Cluster Selection Rationale:</strong> ${esc(sum.selection_rationale)}`;
+
+        const varPct = sum.pca_explained_variance_ratio.map((v) => (v * 100).toFixed(1));
+        document.getElementById("pca-var-badge").textContent = `PC1 ${varPct[0]}% | PC2 ${varPct[1]}%`;
+
+        const colorMap = {
+          "High Productivity Group": "#10B981",
+          "Moderate Productivity Group": "#2563EB",
+          "Improvement Opportunity Group": "#F59E0B",
+        };
+
+        document.getElementById("cluster-cards").innerHTML = sum.profiles
+          .map((p) => `
+            <div class="kpi-card" style="border-top: 4px solid ${colorMap[p.cluster_name] || "#2563EB"};">
+              <div class="kpi-label">${esc(p.cluster_name)}</div>
+              <div class="kpi-val mono">${p.count.toLocaleString()} <span style="font-size:0.9rem;color:var(--text-muted);">(${p.percentage}%)</span></div>
+              <div class="kpi-sub">
+                Study: <strong>${p.means.study_hours}h</strong> &bull;
+                Focus: <strong>${p.means.focus_index}</strong> &bull;
+                Productivity: <strong>${p.means.productivity_score}</strong> &bull;
+                Exam: <strong>${p.means.exam_score}</strong>
+              </div>
+            </div>
+          `).join("");
+
+        document.querySelector("#cluster-table tbody").innerHTML = sum.profiles
+          .map((p) => `
+            <tr>
+              <td><strong>${esc(p.cluster_name)}</strong></td>
+              <td class="mono">${p.count.toLocaleString()}</td>
+              <td class="mono">${p.percentage}%</td>
+              <td class="mono">${p.means.study_hours}</td>
+              <td class="mono">${p.means.self_study_hours}</td>
+              <td class="mono">${p.means.sleep_hours}</td>
+              <td class="mono">${p.means.screen_time_hours}</td>
+              <td class="mono">${p.means.exercise_minutes}</td>
+              <td class="mono">${p.means.focus_index}</td>
+              <td class="mono"><strong>${p.means.productivity_score}</strong></td>
+              <td class="mono">${p.means.exam_score}</td>
+              <td class="mono">${p.means.burnout_level}</td>
+            </tr>
+          `).join("");
+
+        // Interactive PCA Scatter
+        const groupedPts = {};
+        res.points.forEach((pt) => {
+          if (!groupedPts[pt.cluster_name]) groupedPts[pt.cluster_name] = [];
+          groupedPts[pt.cluster_name].push({ x: pt.pca_1, y: pt.pca_2, raw: pt });
+        });
+
+        new Chart(document.getElementById("pcaScatterChart"), {
+          type: "scatter",
+          data: {
+            datasets: Object.entries(groupedPts).map(([name, pts]) => ({
+              label: name,
+              data: pts,
+              backgroundColor: (colorMap[name] || "#6366F1") + "99",
+              pointRadius: 3.5,
+            })),
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom" },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const r = ctx.raw.raw;
+                    return `ID #${r.student_id} (${r.cluster_name}): Prod=${r.productivity_score}, Exam=${r.exam_score}`;
+                  },
+                },
+              },
+            },
+            scales: {
+              x: { title: { display: true, text: `PC1 (${varPct[0]}% var)` } },
+              y: { title: { display: true, text: `PC2 (${varPct[1]}% var)` } },
+            },
+          },
+        });
+
+        // Dual-axis Elbow & Silhouette Chart
+        new Chart(document.getElementById("elbowChart"), {
+          type: "line",
+          data: {
+            labels: sum.k_evaluation.map((k) => `K=${k.k}`),
+            datasets: [
+              {
+                label: "Inertia (WCSS)",
+                data: sum.k_evaluation.map((k) => k.inertia),
+                borderColor: "#2563EB",
+                backgroundColor: "#2563EB33",
+                yAxisID: "y",
+                tension: 0.25,
+              },
+              {
+                label: "Silhouette Score",
+                data: sum.k_evaluation.map((k) => k.silhouette),
+                borderColor: "#10B981",
+                backgroundColor: "#10B98133",
+                yAxisID: "y1",
+                tension: 0.25,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { position: "left", title: { display: true, text: "Inertia" } },
+              y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "Silhouette" } },
+            },
+          },
+        });
+      } catch (err) {
+        showError(statusEl, err.message);
+      }
+    })();
+  </script>
+</body>
+</html>

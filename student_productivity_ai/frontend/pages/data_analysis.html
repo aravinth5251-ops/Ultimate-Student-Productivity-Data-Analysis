@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Analysis &amp; Feature Engineering – Student Productivity AI</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/assets/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <div class="page-title">
+            <h1>Data Analysis &amp; Feature Engineering</h1>
+            <p>Dataset audit, descriptive statistics, domain overlap verification &amp; derived features</p>
+          </div>
+        </div>
+        <div class="api-pill"><span class="api-dot"></span>Dataset Verified</div>
+      </header>
+
+      <main class="content">
+        <div id="analysis-status"></div>
+
+        <!-- Dataset & Domain Checks -->
+        <div class="grid-4" id="summary-cards" style="margin-bottom: 20px;"></div>
+
+        <!-- Feature Engineering Table -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Engineered Features &amp; Target-Leakage Safeguards</h2>
+            <span class="badge badge-green">Zero Target Leakage</span>
+          </div>
+          <div id="domain-check-banner" class="alert alert-info"></div>
+          <div class="table-wrap">
+            <table id="fe-table">
+              <thead>
+                <tr>
+                  <th>Feature Name</th>
+                  <th>Formula / Thresholds</th>
+                  <th>Type</th>
+                  <th>Safe for ML Inputs?</th>
+                  <th>Domain Rationale</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interactive Category Distributions -->
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Sleep &amp; Exercise Category Distributions</h3>
+            </div>
+            <div class="chart-box"><canvas id="catEngChart"></canvas></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Productivity Category Breakdown (Analytics Only)</h3>
+            </div>
+            <div class="chart-box"><canvas id="prodCatChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- Descriptive Statistics Table -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Numerical Feature Statistical Summary</h2>
+            <input type="text" id="stat-filter" placeholder="Filter column..." />
+          </div>
+          <div class="table-wrap" style="max-height: 440px;">
+            <table id="stats-table">
+              <thead>
+                <tr>
+                  <th>Column</th>
+                  <th>Mean</th>
+                  <th>Median</th>
+                  <th>Std Dev</th>
+                  <th>Min</th>
+                  <th>Q1</th>
+                  <th>Q3</th>
+                  <th>Max</th>
+                  <th>IQR</th>
+                  <th>Skewness</th>
+                  <th>Kurtosis</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+  <script>
+    (async function () {
+      const { apiGet, renderSidebar, showLoading, showError, esc } = window.SP_APP;
+      renderSidebar("nav-analysis");
+      const statusEl = document.getElementById("analysis-status");
+      showLoading(statusEl, "Loading dataset summary and feature engineering metadata...");
+
+      try {
+        const res = await apiGet("/api/dataset-summary");
+        statusEl.innerHTML = "";
+        const ds = res.dataset_summary;
+        const fe = res.feature_engineering;
+        const dc = fe.domain_checks;
+
+        document.getElementById("summary-cards").innerHTML = `
+          <div class="kpi-card"><div class="kpi-label">Original Dataset</div><div class="kpi-val mono">${res.initialization.original_shape[0].toLocaleString()} &times; ${res.initialization.original_shape[1]}</div><div class="kpi-sub">original.csv preserved</div></div>
+          <div class="kpi-card"><div class="kpi-label">Engineered Dataset</div><div class="kpi-val mono">${ds.total_students.toLocaleString()} &times; ${ds.engineered_columns}</div><div class="kpi-sub">7 documented new features</div></div>
+          <div class="kpi-card"><div class="kpi-label">Corr(study, self_study)</div><div class="kpi-val mono">${dc.corr_study_vs_self_study}</div><div class="kpi-sub">Independent (max sum ${dc.max_total_study_hours}h)</div></div>
+          <div class="kpi-card"><div class="kpi-label">Screen Overlap Check</div><div class="kpi-val mono">${dc.rows_where_screen_lt_social_plus_gaming.toLocaleString()}</div><div class="kpi-sub">Rows where screen &lt; social+gaming</div></div>
+        `;
+
+        document.getElementById("domain-check-banner").innerHTML =
+          `<strong>Domain Verification:</strong> <code>study_hours</code> and <code>self_study_hours</code> are independent (r = ${dc.corr_study_vs_self_study}), ` +
+          `and <code>screen_time_hours</code> is lower than <code>social_media_hours + gaming_hours</code> in ${dc.rows_where_screen_lt_social_plus_gaming.toLocaleString()} rows ` +
+          `(proving independent sampling). Therefore <code>study_time_percentage</code> uses non-overlapping reported daily activities without double-counting <code>screen_time_hours</code>.`;
+
+        document.querySelector("#fe-table tbody").innerHTML = fe.documented_features
+          .map((f) => `
+            <tr>
+              <td><code>${esc(f.name)}</code></td>
+              <td><code>${esc(f.formula)}</code></td>
+              <td>${esc(f.type)}</td>
+              <td>${f.leakage_safe_for_ml ? '<span class="badge badge-green">Yes (ML Safe)</span>' : '<span class="badge badge-rose">Excluded (Target Bin)</span>'}</td>
+              <td style="white-space: normal; min-width: 260px;">${esc(f.rationale)}</td>
+            </tr>
+          `).join("");
+
+        // Sleep & Exercise Category Bar Chart
+        const sleepCats = ds.categorical_summary.sleep_category || [];
+        const exCats = ds.categorical_summary.exercise_category || [];
+        new Chart(document.getElementById("catEngChart"), {
+          type: "bar",
+          data: {
+            labels: [...sleepCats.map((c) => `Sleep: ${c.label}`), ...exCats.map((c) => `Ex: ${c.label}`)],
+            datasets: [{
+              label: "Students",
+              data: [...sleepCats.map((c) => c.count), ...exCats.map((c) => c.count)],
+              backgroundColor: [
+                "#EF4444", "#10B981", "#3B82F6",
+                "#F59E0B", "#6366F1", "#0D9488",
+              ],
+              borderRadius: 6,
+            }],
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } },
+        });
+
+        // Productivity Category Doughnut
+        const prodCats = ds.categorical_summary.productivity_category || [];
+        new Chart(document.getElementById("prodCatChart"), {
+          type: "doughnut",
+          data: {
+            labels: prodCats.map((c) => `${c.label} (${c.pct}%)`),
+            datasets: [{
+              data: prodCats.map((c) => c.count),
+              backgroundColor: ["#F59E0B", "#3B82F6", "#10B981"],
+              borderColor: "#FFFFFF",
+              borderWidth: 2,
+            }],
+          },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: "bottom" } } },
+        });
+
+        const tbody = document.querySelector("#stats-table tbody");
+        function drawStats(q = "") {
+          const flt = q.trim().toLowerCase();
+          tbody.innerHTML = ds.feature_stats
+            .filter((r) => !flt || r.column.toLowerCase().includes(flt))
+            .map((r) => `
+              <tr>
+                <td><code>${esc(r.column)}</code></td>
+                <td class="mono">${r.mean.toFixed(2)}</td>
+                <td class="mono">${r.median.toFixed(2)}</td>
+                <td class="mono">${r.std.toFixed(2)}</td>
+                <td class="mono">${r.min.toFixed(2)}</td>
+                <td class="mono">${r.q1.toFixed(2)}</td>
+                <td class="mono">${r.q3.toFixed(2)}</td>
+                <td class="mono">${r.max.toFixed(2)}</td>
+                <td class="mono">${r.iqr.toFixed(2)}</td>
+                <td class="mono">${r.skewness >= 0 ? "+" : ""}${r.skewness.toFixed(4)}</td>
+                <td class="mono">${r.kurtosis.toFixed(4)}</td>
+              </tr>
+            `).join("");
+        }
+        drawStats();
+        document.getElementById("stat-filter").addEventListener("input", (e) => drawStats(e.target.value));
+      } catch (err) {
+        showError(statusEl, err.message);
+      }
+    })();
+  </script>
+</body>
+</html>

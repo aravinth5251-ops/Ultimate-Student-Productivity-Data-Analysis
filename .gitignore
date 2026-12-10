@@ -1,0 +1,25 @@
+# Python & Testing
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Node / Vite / React
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+*.local
+*.tsbuildinfo
+
+# Generated temporary runtime outputs
+student_productivity_ai/backend/outputs/generated_reports/*.pdf
+student_productivity_ai/frontend/assets/charts/shap_waterfall_*.png
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/

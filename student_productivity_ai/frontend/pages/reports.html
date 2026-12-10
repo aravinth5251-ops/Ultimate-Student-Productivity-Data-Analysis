@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Automated PDF Reports – Student Productivity AI</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <div class="page-title">
+            <h1>Automated ReportLab PDF Reports</h1>
+            <p>Preview student analytics and download formatted multi-section PDF reports</p>
+          </div>
+        </div>
+        <div class="api-pill"><span class="api-dot"></span>ReportLab Ready</div>
+      </header>
+
+      <main class="content">
+        <div id="rep-status"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Select Student &amp; Generate PDF Report</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <label for="rep-sid" style="font-size:0.85rem;font-weight:600;">Student ID (1–5000):</label>
+              <input type="number" id="rep-sid" min="1" max="5000" value="1" style="width:110px;" />
+              <button id="rep-preview-btn" class="btn btn-secondary">Preview Summary</button>
+              <button id="rep-download-btn" class="btn btn-primary">Download PDF Report</button>
+            </div>
+          </div>
+
+          <div class="alert alert-info" style="margin-bottom:0;">
+            Every generated PDF includes: project title, generation timestamp, student ID &amp; academic level, input profile table, predicted productivity &amp; exam scores, K-Means cluster assignment, SHAP explanation &amp; waterfall plot, PCA cluster plot, prioritized recommendations, interpretation, disclaimer, and page numbering.
+          </div>
+        </div>
+
+        <div class="grid-3" id="rep-cards" style="margin-bottom: 20px;"></div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Recorded Student Profile</h3>
+            <div class="table-wrap">
+              <table id="rep-profile-table">
+                <thead><tr><th>Attribute</th><th>Value</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="panel">
+            <h3>Top Recommendations Included in PDF</h3>
+            <div id="rep-recs-list" style="display:grid;gap:10px;"></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+  <script>
+    (async function () {
+      const { apiGet, downloadPdfReport, renderSidebar, showLoading, showError, esc } = window.SP_APP;
+      renderSidebar("nav-reports");
+
+      const statusEl = document.getElementById("rep-status");
+
+      async function loadPreview(id) {
+        showLoading(statusEl, `Loading report preview for Student #${id}...`);
+        try {
+          const detail = await apiGet(`/api/student/${id}`);
+          statusEl.innerHTML = "";
+          const s = detail.student_data;
+          const p = detail.predictions.productivity;
+          const e = detail.predictions.exam;
+
+          document.getElementById("rep-cards").innerHTML = `
+            <div class="kpi-card"><div class="kpi-label">Student &amp; Level</div><div class="kpi-val mono">#${detail.student_id}</div><div class="kpi-sub">${esc(s.academic_level)} &bull; ${esc(detail.cluster.cluster_name)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Predicted Productivity</div><div class="kpi-val mono" style="color:var(--blue);">${p.predicted_productivity_score.toFixed(2)}</div><div class="kpi-sub">Actual: ${s.productivity_score} &bull; ${esc(p.selected_model)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Predicted Exam Score</div><div class="kpi-val mono" style="color:var(--emerald);">${e.predicted_exam_score.toFixed(2)}</div><div class="kpi-sub">Actual: ${s.exam_score} &bull; ${esc(e.selected_model)}</div></div>
+          `;
+
+          const keys = [
+            "age", "gender", "study_hours", "self_study_hours", "online_classes_hours",
+            "social_media_hours", "gaming_hours", "sleep_hours", "screen_time_hours",
+            "exercise_minutes", "caffeine_intake_mg", "focus_index", "burnout_level", "mental_health_score"
+          ];
+          document.querySelector("#rep-profile-table tbody").innerHTML = keys
+            .map((k) => `<tr><td><code>${esc(k)}</code></td><td class="mono">${esc(s[k])}</td></tr>`)
+            .join("");
+
+          document.getElementById("rep-recs-list").innerHTML = detail.recommendations
+            .map((r) => `
+              <div class="rec-card prio-${esc(r.priority)}" style="padding:12px 14px;">
+                <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                  <strong>${esc(r.category)}</strong>
+                  <span class="badge badge-slate">${esc(r.priority)}</span>
+                </div>
+                <div style="font-size:0.84rem;color:var(--text-secondary);">${esc(r.recommendation)}</div>
+              </div>
+            `).join("");
+        } catch (err) {
+          showError(statusEl, err.message);
+        }
+      }
+
+      document.getElementById("rep-preview-btn").addEventListener("click", () => {
+        const sid = parseInt(document.getElementById("rep-sid").value, 10);
+        if (!sid || sid < 1) return showError(statusEl, "Enter a valid Student ID.");
+        loadPreview(sid);
+      });
+
+      document.getElementById("rep-download-btn").addEventListener("click", async (e) => {
+        const sid = parseInt(document.getElementById("rep-sid").value, 10);
+        if (!sid || sid < 1) return showError(statusEl, "Enter a valid Student ID.");
+        try {
+          await downloadPdfReport(sid, e.currentTarget);
+        } catch (err) {
+          showError(statusEl, err.message);
+        }
+      });
+
+      await loadPreview(1);
+    })();
+  </script>
+</body>
+</html>

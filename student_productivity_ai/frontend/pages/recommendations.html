@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Recommendations – Student Productivity AI</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <div class="page-title">
+            <h1>Smart Recommendation Engine</h1>
+            <p>Personalized, rule-based, supportive study &amp; routine guidance from student metrics</p>
+          </div>
+        </div>
+        <div class="api-pill"><span class="api-dot"></span>Rule Engine Active</div>
+      </header>
+
+      <main class="content">
+        <div id="rec-status"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Select Student for Personalized Guidance</h2>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <label for="rec-sid" style="font-size:0.85rem;font-weight:600;">Student ID (1–5000):</label>
+              <input type="number" id="rec-sid" min="1" max="5000" value="4" style="width:110px;" />
+              <button id="load-rec-btn" class="btn btn-primary">Generate Recommendations</button>
+            </div>
+          </div>
+          <div class="grid-4" id="rec-metrics"></div>
+        </div>
+
+        <div class="alert alert-info">
+          <strong>Supportive Guidance Policy:</strong> Recommendations are generated solely from behavioral study, screen, sleep, exercise, focus, burnout, and deadline measurements using documented dataset thresholds. <code>mental_health_score</code> is never treated as a medical diagnostic indicator.
+        </div>
+
+        <div id="rec-cards" class="rec-grid"></div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+  <script>
+    (async function () {
+      const { apiGet, renderSidebar, showLoading, showError, esc } = window.SP_APP;
+      renderSidebar("nav-recs");
+
+      const statusEl = document.getElementById("rec-status");
+
+      async function loadRecs(id) {
+        showLoading(statusEl, `Evaluating rules for Student #${id}...`);
+        try {
+          const res = await apiGet(`/api/recommendations/${id}`);
+          statusEl.innerHTML = "";
+          const m = res.metrics;
+
+          document.getElementById("rec-metrics").innerHTML = `
+            <div class="kpi-card"><div class="kpi-label">Student &amp; Cluster</div><div class="kpi-val mono">#${res.student_id}</div><div class="kpi-sub">${esc(res.academic_level)} &bull; ${esc(res.cluster_name)}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Study / Self-Study</div><div class="kpi-val mono">${m.study_hours}h / ${m.self_study_hours}h</div><div class="kpi-sub">Productivity: <strong>${m.productivity_score}</strong></div></div>
+            <div class="kpi-card"><div class="kpi-label">Sleep &amp; Exercise</div><div class="kpi-val mono">${m.sleep_hours}h / ${m.exercise_minutes}m</div><div class="kpi-sub">Social: ${m.social_media_hours}h &bull; Gaming: ${m.gaming_hours}h</div></div>
+            <div class="kpi-card"><div class="kpi-label">Focus / Burnout</div><div class="kpi-val mono">${m.focus_index} / ${m.burnout_level}</div><div class="kpi-sub">Deadline: ${m.upcoming_deadline === 1 ? "Active (Yes)" : "None"}</div></div>
+          `;
+
+          document.getElementById("rec-cards").innerHTML = res.recommendations.map((rec) => {
+            const pBadge = rec.priority === "High" ? "badge-rose" : rec.priority === "Medium" ? "badge-amber" : "badge-green";
+            return `
+              <article class="rec-card prio-${esc(rec.priority)}">
+                <div class="panel-head" style="margin-bottom:8px;">
+                  <h3>${esc(rec.category)}</h3>
+                  <span class="badge ${pBadge}">${esc(rec.priority)} Priority</span>
+                </div>
+                <p style="font-size:0.86rem;color:var(--text-secondary);margin:0 0 8px;">
+                  <strong>Why Suggested:</strong> ${esc(rec.reason)}
+                </p>
+                <p style="font-size:0.89rem;color:var(--text-primary);margin:0;">
+                  <strong>Practical Action:</strong> ${esc(rec.recommendation)}
+                </p>
+              </article>
+            `;
+          }).join("");
+        } catch (err) {
+          showError(statusEl, err.message);
+        }
+      }
+
+      document.getElementById("load-rec-btn").addEventListener("click", () => {
+        const sid = parseInt(document.getElementById("rec-sid").value, 10);
+        if (!sid || sid < 1) return showError(statusEl, "Enter a valid Student ID.");
+        loadRecs(sid);
+      });
+
+      await loadRecs(4);
+    })();
+  </script>
+</body>
+</html>

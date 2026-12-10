@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ML Prediction – Student Productivity AI</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <div class="page-title">
+            <h1>ML Score Prediction</h1>
+            <p>Search any student or edit features to predict Productivity &amp; Exam Scores</p>
+          </div>
+        </div>
+        <div class="api-pill"><span class="api-dot"></span>Models Ready</div>
+      </header>
+
+      <main class="content">
+        <div id="pred-status"></div>
+
+        <!-- Student Search & Lookup -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2>1. Search &amp; Select a Student (ID 1–5000)</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="number" id="student-id-input" min="1" max="5000" value="1" style="width:120px;" />
+              <button id="load-student-btn" class="btn btn-primary">Load Student</button>
+              <input type="text" id="student-search-box" placeholder="Quick search (ID / level / cluster)..." />
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height: 220px;">
+            <table id="student-list-table">
+              <thead>
+                <tr>
+                  <th>ID</th><th>Level</th><th>Gender</th><th>Study</th><th>Sleep</th><th>Focus</th><th>Actual Prod.</th><th>Actual Exam</th><th>Cluster</th><th>Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Prediction Result Cards -->
+        <div class="grid-3" id="pred-cards" style="margin-bottom: 20px;"></div>
+        <div id="range-warnings"></div>
+
+        <!-- Editable Feature Form -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2>2. Feature Inputs (Live Model Inference)</h2>
+            <button id="predict-custom-btn" class="btn btn-emerald">Predict From Inputs</button>
+          </div>
+          <form id="pred-form" class="form-grid">
+            <div class="field"><label>Age</label><input type="number" name="age" min="10" max="60" required /></div>
+            <div class="field"><label>Gender</label><select name="gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="field"><label>Academic Level</label><select name="academic_level"><option>High School</option><option>Undergraduate</option><option>Postgraduate</option></select></div>
+            <div class="field"><label>Study Hours</label><input type="number" step="0.01" name="study_hours" min="0" max="24" required /></div>
+            <div class="field"><label>Self-Study Hours</label><input type="number" step="0.01" name="self_study_hours" min="0" max="24" required /></div>
+            <div class="field"><label>Online Classes Hours</label><input type="number" step="0.01" name="online_classes_hours" min="0" max="24" required /></div>
+            <div class="field"><label>Social Media Hours</label><input type="number" step="0.01" name="social_media_hours" min="0" max="24" required /></div>
+            <div class="field"><label>Gaming Hours</label><input type="number" step="0.01" name="gaming_hours" min="0" max="24" required /></div>
+            <div class="field"><label>Sleep Hours</label><input type="number" step="0.01" name="sleep_hours" min="0" max="24" required /></div>
+            <div class="field"><label>Screen Time Hours</label><input type="number" step="0.01" name="screen_time_hours" min="0" max="24" required /></div>
+            <div class="field"><label>Exercise Minutes</label><input type="number" name="exercise_minutes" min="0" max="600" required /></div>
+            <div class="field"><label>Caffeine Intake (mg)</label><input type="number" name="caffeine_intake_mg" min="0" max="2000" required /></div>
+            <div class="field"><label>Part-Time Job (0/1)</label><select name="part_time_job"><option value="0">0 (No)</option><option value="1">1 (Yes)</option></select></div>
+            <div class="field"><label>Upcoming Deadline (0/1)</label><select name="upcoming_deadline"><option value="0">0 (No)</option><option value="1">1 (Yes)</option></select></div>
+            <div class="field"><label>Internet Quality</label><select name="internet_quality"><option>Good</option><option>Average</option><option>Poor</option></select></div>
+            <div class="field"><label>Mental Health Score (1–10)</label><input type="number" name="mental_health_score" min="1" max="10" required /></div>
+            <div class="field"><label>Focus Index (0–100)</label><input type="number" step="0.01" name="focus_index" min="0" max="100" required /></div>
+            <div class="field"><label>Burnout Level (0–100)</label><input type="number" step="0.01" name="burnout_level" min="0" max="100" required /></div>
+          </form>
+          <p class="alert alert-info" style="margin-top: 16px; margin-bottom: 0;">
+            <strong>Methodological Note:</strong> Predictions use saved Scikit-learn pipelines without target leakage (Productivity model never sees Exam Score, and Exam model never sees Productivity Score). Predictions are statistical estimates, not causal guarantees.
+          </p>
+        </div>
+
+        <!-- Diagnostics Charts -->
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head"><h3>Productivity: Residual &amp; Model Comparison</h3></div>
+            <div class="img-frame"><img src="/assets/charts/prod_model_comparison.png" alt="Productivity model comparison" /></div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><h3>Exam Score: Actual vs. Predicted</h3></div>
+            <div class="img-frame"><img src="/assets/charts/exam_actual_vs_predicted.png" alt="Exam Score Actual vs Predicted" /></div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+  <script>
+    (async function () {
+      const { apiGet, apiPost, renderSidebar, showLoading, showError, esc } = window.SP_APP;
+      renderSidebar("nav-prediction");
+
+      const statusEl = document.getElementById("pred-status");
+      const cardsEl = document.getElementById("pred-cards");
+      const warnEl = document.getElementById("range-warnings");
+      const formEl = document.getElementById("pred-form");
+
+      function populateForm(data) {
+        Object.entries(data).forEach(([k, v]) => {
+          const inp = formEl.elements[k];
+          if (inp) inp.value = v;
+        });
+      }
+
+      function readFormPayload() {
+        const fd = new FormData(formEl);
+        return {
+          age: parseInt(fd.get("age"), 10),
+          gender: fd.get("gender"),
+          academic_level: fd.get("academic_level"),
+          study_hours: parseFloat(fd.get("study_hours")),
+          self_study_hours: parseFloat(fd.get("self_study_hours")),
+          online_classes_hours: parseFloat(fd.get("online_classes_hours")),
+          social_media_hours: parseFloat(fd.get("social_media_hours")),
+          gaming_hours: parseFloat(fd.get("gaming_hours")),
+          sleep_hours: parseFloat(fd.get("sleep_hours")),
+          screen_time_hours: parseFloat(fd.get("screen_time_hours")),
+          exercise_minutes: parseInt(fd.get("exercise_minutes"), 10),
+          caffeine_intake_mg: parseInt(fd.get("caffeine_intake_mg"), 10),
+          part_time_job: parseInt(fd.get("part_time_job"), 10),
+          upcoming_deadline: parseInt(fd.get("upcoming_deadline"), 10),
+          internet_quality: fd.get("internet_quality"),
+          mental_health_score: parseInt(fd.get("mental_health_score"), 10),
+          focus_index: parseFloat(fd.get("focus_index")),
+          burnout_level: parseFloat(fd.get("burnout_level")),
+        };
+      }
+
+      async function loadStudent(id) {
+        showLoading(statusEl, `Loading student #${id} and running predictions...`);
+        warnEl.innerHTML = "";
+        try {
+          const detail = await apiGet(`/api/student/${id}`);
+          statusEl.innerHTML = "";
+          document.getElementById("student-id-input").value = id;
+          populateForm(detail.student_data);
+
+          const p = detail.predictions.productivity;
+          const e = detail.predictions.exam;
+          cardsEl.innerHTML = `
+            <div class="kpi-card">
+              <div class="kpi-label">Predicted Productivity Score</div>
+              <div class="kpi-val mono" style="color:var(--blue);">${p.predicted_productivity_score.toFixed(2)}</div>
+              <div class="kpi-sub">Actual: <strong>${detail.student_data.productivity_score.toFixed(2)}</strong> &bull; ${esc(p.selected_model)} (R²=${p.evaluation.test_r2})</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Predicted Exam Score</div>
+              <div class="kpi-val mono" style="color:var(--emerald);">${e.predicted_exam_score.toFixed(2)}</div>
+              <div class="kpi-sub">Actual: <strong>${detail.student_data.exam_score.toFixed(2)}</strong> &bull; ${esc(e.selected_model)} (R²=${e.evaluation.test_r2})</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Assigned Student Cluster</div>
+              <div class="kpi-val" style="font-size:1.15rem;">${esc(detail.cluster.cluster_name)}</div>
+              <div class="kpi-sub">Student #${detail.student_id} &bull; ${esc(detail.student_data.academic_level)}</div>
+            </div>
+          `;
+        } catch (err) {
+          showError(statusEl, err.message);
+        }
+      }
+
+      async function loadTable(search = "") {
+        try {
+          const res = await apiGet(`/api/students?limit=25&search=${encodeURIComponent(search)}`);
+          document.querySelector("#student-list-table tbody").innerHTML = res.students
+            .map((s) => `
+              <tr>
+                <td class="mono">#${s.student_id}</td>
+                <td>${esc(s.academic_level)}</td>
+                <td>${esc(s.gender)}</td>
+                <td class="mono">${s.study_hours}</td>
+                <td class="mono">${s.sleep_hours}</td>
+                <td class="mono">${s.focus_index}</td>
+                <td class="mono">${s.productivity_score}</td>
+                <td class="mono">${s.exam_score}</td>
+                <td><span class="badge badge-indigo">${esc(s.cluster_name)}</span></td>
+                <td><button class="btn btn-secondary" style="padding:4px 10px;font-size:0.78rem;" data-sid="${s.student_id}">Select</button></td>
+              </tr>
+            `).join("");
+          document.querySelectorAll("[data-sid]").forEach((btn) => {
+            btn.addEventListener("click", () => loadStudent(parseInt(btn.dataset.sid, 10)));
+          });
+        } catch (err) {
+          showError(statusEl, err.message);
+        }
+      }
+
+      document.getElementById("load-student-btn").addEventListener("click", () => {
+        const sid = parseInt(document.getElementById("student-id-input").value, 10);
+        if (!sid || sid < 1) return showError(statusEl, "Please enter a valid Student ID.");
+        loadStudent(sid);
+      });
+
+      document.getElementById("student-search-box").addEventListener("input", (e) => loadTable(e.target.value));
+
+      document.getElementById("predict-custom-btn").addEventListener("click", async () => {
+        showLoading(statusEl, "Running real-time ML inference via FastAPI...");
+        warnEl.innerHTML = "";
+        try {
+          const payload = readFormPayload();
+          const [p, e] = await Promise.all([
+            apiPost("/api/predict/productivity", payload),
+            apiPost("/api/predict/exam", payload),
+          ]);
+          statusEl.innerHTML = "";
+          const allWarns = [...(p.range_warnings || [])];
+          if (allWarns.length > 0) {
+            warnEl.innerHTML = `<div class="alert alert-warn"><strong>Out-of-Range Warning:</strong> ${allWarns.map(esc).join(" ")}</div>`;
+          }
+          cardsEl.innerHTML = `
+            <div class="kpi-card">
+              <div class="kpi-label">Custom Productivity Prediction</div>
+              <div class="kpi-val mono" style="color:var(--blue);">${p.predicted_productivity_score.toFixed(2)}</div>
+              <div class="kpi-sub">${esc(p.selected_model)} &bull; MAE=${p.evaluation.test_mae} &bull; RMSE=${p.evaluation.test_rmse}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Custom Exam Score Prediction</div>
+              <div class="kpi-val mono" style="color:var(--emerald);">${e.predicted_exam_score.toFixed(2)}</div>
+              <div class="kpi-sub">${esc(e.selected_model)} &bull; MAE=${e.evaluation.test_mae} &bull; RMSE=${e.evaluation.test_rmse}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Model Mode</div>
+              <div class="kpi-val" style="font-size:1.15rem;">Custom Input</div>
+              <div class="kpi-sub">Evaluated through live saved Joblib pipelines</div>
+            </div>
+          `;
+        } catch (err) {
+          showError(statusEl, err.message);
+        }
+      });
+
+      await Promise.all([loadTable(""), loadStudent(1)]);
+    })();
+  </script>
+</body>
+</html>

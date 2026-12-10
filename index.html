@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Productivity Dataset – Data Analysis Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Navigation -->
+  <header class="top-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#overview">
+        <span class="brand-badge">SP</span>
+        <span>Student Productivity Analytics</span>
+      </a>
+      <nav class="nav-links" aria-label="Dashboard Sections">
+        <a href="#overview">Overview</a>
+        <a href="#cleaning">Data Cleaning</a>
+        <a href="#statistics">Statistics</a>
+        <a href="#standardization">Standardization</a>
+        <a href="#transformation">Transformation</a>
+        <a href="#categorical">Categorical</a>
+        <a href="#visualizations">Visualizations</a>
+        <a href="#insights">Key Insights</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="hero-tag">Exploratory Data Analysis &amp; Preprocessing Dashboard</div>
+        <h1>Student Productivity Dataset: Complete Analysis Results</h1>
+        <p>
+          An end-to-end empirical presentation of <strong>5,000 student records</strong> across academic study habits,
+          screen &amp; social media usage, sleep, physical activity, caffeine intake, mental wellness, burnout, and exam performance.
+          Every statistic, table, and chart below is computed directly from the cleaned and processed Python pipeline.
+        </p>
+      </div>
+      <div class="hero-meta-card">
+        <div class="hero-meta-title">Dataset &amp; Pipeline Metadata</div>
+        <ul class="hero-meta-list">
+          <li><span>Input Dataset</span><span class="mono">ultimate_student_productivity_dataset_5000.csv</span></li>
+          <li><span>Dimensions (Raw / Clean)</span><span class="mono">5,000 rows &times; 21 columns</span></li>
+          <li><span>Dimensions (Encoded / Final)</span><span class="mono">5,000 rows &times; 23 columns</span></li>
+          <li><span>Reproducibility Seed</span><span class="mono">RANDOM_SEED = 42</span></li>
+          <li><span>Toolkit</span><span>Pandas, NumPy, SciPy, Scikit-learn, Matplotlib, Seaborn</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- ================================================================== -->
+    <!-- 1. DASHBOARD – OVERVIEW -->
+    <!-- ================================================================== -->
+    <section id="overview" class="dashboard-section">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Section 01</span>
+          <h2>Dashboard Overview &amp; Key Performance Indicators</h2>
+          <p class="section-desc">
+            The Student Productivity Dataset investigates how daily study habits, digital entertainment, rest, health metrics,
+            and external pressures (part-time jobs and deadlines) shape student focus, burnout, productivity, and exam achievement.
+          </p>
+        </div>
+      </div>
+
+      <div class="callout callout-info">
+        <strong>Dataset Column Observation:</strong> While the project overview references 20 columns and <code>social_media_hour</code>,
+        the actual CSV contains <strong>21 columns</strong> (<code>student_id</code> plus 20 features/outcomes, spelled <code>social_media_hours</code>).
+        Furthermore, <code>burnout_level</code> is recorded as a continuous numeric index (<code>1.00</code> to <code>97.58</code>), making its average (<strong>45.62</strong>) directly meaningful.
+      </div>
+
+      <div id="kpi-grid" class="kpi-grid"></div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 2. DATA CLEANING -->
+    <!-- ================================================================== -->
+    <section id="cleaning" class="dashboard-section">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Section 02</span>
+          <h2>Data Cleaning &amp; Quality Audit</h2>
+          <p class="section-desc">
+            Step-by-step verification of structural integrity, duplicates, missing values, data types, domain consistency, and IQR outliers.
+          </p>
+        </div>
+      </div>
+
+      <!-- A & B Overview Cards -->
+      <div class="grid-4" id="cleaning-summary-cards" style="margin-bottom: 20px;"></div>
+
+      <!-- A. Dataset Overview & D. Data Type Correction -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3>A &amp; D. Dataset Overview, Missing Values (C) &amp; Data Type Verification</h3>
+          <div class="table-controls">
+            <input type="text" id="schema-search" class="search-input" placeholder="Search column or role..." />
+          </div>
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 0;">
+          <strong>Data Type Correction Summary:</strong> String categories (<code>gender</code>, <code>academic_level</code>, <code>internet_quality</code>) were trimmed via <code>str.strip()</code> (0 whitespace errors found) and mapped to clean integer codes in the encoded/final datasets.
+          Binary flags (<code>part_time_job</code>, <code>upcoming_deadline</code>) were validated as exact <code>{0, 1}</code> integers, discrete counts (<code>age</code>, <code>exercise_minutes</code>, <code>caffeine_intake_mg</code>, <code>mental_health_score</code>) were verified as <code>int64</code>,
+          and continuous hours/indices (including <code>burnout_level</code>) were verified as <code>float64</code>.
+        </p>
+        <div class="table-wrap" style="max-height: 400px;">
+          <table id="schema-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Column Name</th>
+                <th>Original Dtype</th>
+                <th>Cleaned Dtype</th>
+                <th>Encoded / Final Dtype</th>
+                <th>Semantic Role</th>
+                <th>Missing Count</th>
+                <th>Missing %</th>
+                <th>Unique Values</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- B. Duplicate Handling & C. Missing Value Handling -->
+      <div class="grid-2">
+        <div class="panel">
+          <h3>B. Duplicate Record Handling</h3>
+          <div id="duplicate-panel-body" style="font-size: 0.89rem; color: var(--text-secondary);"></div>
+        </div>
+        <div class="panel">
+          <h3>C. Missing Value Handling Strategy</h3>
+          <div id="missing-panel-body" style="font-size: 0.89rem; color: var(--text-secondary);"></div>
+        </div>
+      </div>
+
+      <!-- E. Outlier Handling -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3>E. Outlier Detection &amp; Handling (IQR Method &amp; Z-Score Audit)</h3>
+          <span class="badge badge-blue">Before vs. After Cleaning: 5,000 &times; 21 Preserved</span>
+        </div>
+        <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 0;">
+          Using the <code>1.5 &times; IQR</code> rule across the 15 numerical columns, mild tail outliers appear in 10 columns (ranging from <strong>0.16%</strong> to <strong>0.48%</strong> of students, e.g., 24 rows in <code>focus_index</code> and 17 in <code>study_hours</code>).
+          Every extreme value represents a realistic human observation (such as studying 11.84 hrs/day or scoring 98.02 productivity), with <strong>zero negative or corrupt entries</strong>.
+          Therefore, all outliers were <strong>retained</strong> rather than capped or deleted, preserving natural variance.
+        </p>
+        <div class="table-wrap" style="max-height: 380px; margin-bottom: 18px;">
+          <table id="outlier-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Min</th>
+                <th>Q1</th>
+                <th>Q3</th>
+                <th>IQR</th>
+                <th>Max</th>
+                <th>Lower Bound</th>
+                <th>Upper Bound</th>
+                <th>IQR Outliers</th>
+                <th>Outlier %</th>
+                <th>|Z| &gt; 3</th>
+                <th>Decision</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="inline-chart-box" onclick="openLightbox('charts/extra_outlier_boxplots_grid.png', 'Outlier Audit: Boxplots of All 15 Numerical Features', 'IQR boxplots showing median, middle 50% spread, whiskers, and retained natural tail extremes across all numerical variables.')">
+          <img src="charts/extra_outlier_boxplots_grid.png" alt="Boxplots of all 15 numerical features" loading="lazy" />
+          <div class="inline-chart-caption">Click to enlarge: Boxplots across all 15 numerical columns from Step 1 outlier inspection.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 3. STATISTICAL ANALYSIS -->
+    <!-- ================================================================== -->
+    <section id="statistics" class="dashboard-section">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Section 03</span>
+          <h2>Descriptive Statistical Analysis &amp; Normality Assessment</h2>
+          <p class="section-desc">
+            Location, spread, quartile, shape, and formal normality diagnostics across all 15 numerical columns (calculated via Pandas, NumPy, and SciPy).
+          </p>
+        </div>
+      </div>
+
+      <!-- Plain-language Glossary -->
+      <div class="glossary-grid">
+        <div class="glossary-item"><strong>Mean</strong><span>Average value of a particular column (<code>sum / N</code>).</span></div>
+        <div class="glossary-item"><strong>Median (Q2)</strong><span>Middle value of the sorted observations (50th percentile).</span></div>
+        <div class="glossary-item"><strong>Mode</strong><span>Most frequently occurring value (reflects clamped boundaries where applicable).</span></div>
+        <div class="glossary-item"><strong>Range</strong><span>Difference between maximum and minimum values (<code>Max - Min</code>).</span></div>
+        <div class="glossary-item"><strong>Standard Deviation</strong><span>Measures how spread out values are around the mean in original units.</span></div>
+        <div class="glossary-item"><strong>Variance</strong><span>Measures overall squared variability of the data around the mean.</span></div>
+        <div class="glossary-item"><strong>IQR (Q3 &minus; Q1)</strong><span>Measures the spread of the middle 50% of observations, robust to outliers.</span></div>
+        <div class="glossary-item"><strong>Skewness</strong><span>Indicates whether the distribution is symmetric (~0) or skewed (+ right, &minus; left).</span></div>
+        <div class="glossary-item"><strong>Kurtosis (Excess)</strong><span>Describes tail &amp; peak characteristics relative to a normal curve (Normal = 0).</span></div>
+        <div class="glossary-item"><strong>Normal Distribution</strong><span>Shows whether data follows a symmetric bell-shaped distribution.</span></div>
+      </div>
+
+      <!-- Distribution Classification Cards -->
+      <div class="grid-4" style="margin-bottom: 20px;">
+        <div class="stat-pill-card">
+          <div class="label">Approximately Normal (9)</div>
+          <div class="val" style="color: var(--accent-emerald);">Bell-Shaped</div>
+          <div class="sub"><code>sleep_hours</code>, <code>focus_index</code>, <code>burnout_level</code>, <code>study_hours</code>, <code>screen_time_hours</code>, <code>self_study_hours</code>, <code>online_classes_hours</code>, <code>social_media_hours</code>, <code>productivity_score</code></div>
+        </div>
+        <div class="stat-pill-card">
+          <div class="label">Positively Skewed (2 Notable)</div>
+          <div class="val" style="color: var(--accent-amber);">Right Tail</div>
+          <div class="sub"><code>gaming_hours</code> (<strong>+0.4316</strong>, 552 zeros) and <code>exam_score</code> (<strong>+0.3761</strong>, 456 floored at 1.00)</div>
+        </div>
+        <div class="stat-pill-card">
+          <div class="label">Negatively Skewed (3 Tiny)</div>
+          <div class="val" style="color: var(--accent-blue);">Virtually Symmetric</div>
+          <div class="sub"><code>caffeine_intake_mg</code> (-0.0274), <code>age</code> (-0.0092), <code>exercise_minutes</code> (-0.0003) — negligible negative skew</div>
+        </div>
+        <div class="stat-pill-card">
+          <div class="label">Highest Spread &amp; Uniform (4)</div>
+          <div class="val" style="color: var(--accent-indigo);">Platykurtic (~&minus;1.2)</div>
+          <div class="sub"><code>caffeine_intake_mg</code> (Std 143.84), <code>exercise_minutes</code> (Std 42.93), <code>age</code>, <code>mental_health_score</code></div>
+        </div>
+      </div>
+
+      <!-- Full Statistical Matrix Table -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Complete Descriptive Statistics Table (15 Numerical Features)</h3>
+          <input type="text" id="stats-search" class="search-input" placeholder="Filter numerical column..." />
+        </div>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0;">
+          <strong>Note on Normality at N = 5,000:</strong> Formal tests like Shapiro-Wilk detect even tiny boundary-clipping deviations at large sample sizes. Combining Q-Q plots, skewness (|skew| &lt; 0.15), excess kurtosis (|kurt| &lt; 0.45), and Kolmogorov-Smirnov p-values accurately identifies 9 bell-shaped features vs. 4 flat uniform features (excess kurtosis &approx; &minus;1.2) and 2 moderately right-skewed features.
+        </p>
+        <div class="table-wrap" style="max-height: 460px;">
+          <table id="stats-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Mean</th>
+                <th>Median (Q2)</th>
+                <th>Mode</th>
+                <th>Min</th>
+                <th>Max</th>
+                <th>Range</th>
+                <th>Std Dev</th>
+                <th>Variance</th>
+                <th>Q1</th>
+                <th>Q3</th>
+                <th>IQR</th>
+                <th>Skewness</th>
+                <th>Kurtosis</th>
+                <th>KS p-val</th>
+                <th>Distribution Type</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="inline-chart-box" onclick="openLightbox('charts/extra_distributions_kde_grid.png', 'Histograms + KDE of All 15 Numerical Features', 'Displays frequency curves, mean (red solid), median (green dashed), skewness, and excess kurtosis across every numerical column.')">
+          <img src="charts/extra_distributions_kde_grid.png" alt="Distribution grid of all 15 numerical features" loading="lazy" />
+          <div class="inline-chart-caption">Click to enlarge: Histograms &amp; KDE Curves (All 15 Numerical Features)</div>
+        </div>
+        <div class="inline-chart-box" onclick="openLightbox('charts/extra_qq_plots.png', 'Normal Q-Q Plots Across Distribution Families', 'Compares sample quantiles against theoretical normal quantiles for bell-shaped, uniform, and right-skewed variables.')">
+          <img src="charts/extra_qq_plots.png" alt="Normal Q-Q plots across distribution types" loading="lazy" />
+          <div class="inline-chart-caption">Click to enlarge: Normal Q-Q Plots (Bell-Shaped vs. Uniform vs. Right-Skewed)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 4. DATA STANDARDIZATION -->
+    <!-- ================================================================== -->
+    <section id="standardization" class="dashboard-section">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Section 04</span>
+          <h2>Data Standardization &amp; Feature Scaling</h2>
+          <p class="section-desc">
+            Aligning numerical feature magnitudes using <code>StandardScaler</code> (Z-score standardization) and <code>MinMaxScaler</code> ([0, 1] normalization).
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 20px;">
+        <div class="panel" style="margin-bottom: 0;">
+          <h3>Why Standardization Is Performed</h3>
+          <p style="font-size: 0.87rem; color: var(--text-secondary); margin-bottom: 0;">
+            Raw features span vastly different scales — <code>caffeine_intake_mg</code> ranges from <code>0</code> to <code>499</code>, whereas <code>gaming_hours</code> spans <code>0</code> to <code>5.64</code>. Without scaling, distance-based algorithms (KNN, K-Means, SVM) and regularized models (Ridge/Lasso, Gradient Descent) would assign disproportionate weight to larger-unit features.
+          </p>
+        </div>
+        <div class="panel" style="margin-bottom: 0;">
+          <h3>Columns Scaled vs. Excluded</h3>
+          <p style="font-size: 0.87rem; color: var(--text-secondary); margin-bottom: 0;">
+            <strong>Scaled (15 features):</strong> All continuous &amp; discrete numeric columns (<code>age</code> through <code>exam_score</code>).<br />
+            <strong>Excluded:</strong> <code>student_id</code> (sequential identifier 1–5000 — scaling an ID treats record index as a numeric feature!), text categoricals (<code>gender</code>, <code>academic_level</code>, <code>internet_quality</code>), and binary indicators (<code>part_time_job</code>, <code>upcoming_deadline</code>).
+          </p>
+        </div>
+        <div class="panel" style="margin-bottom: 0;">
+          <h3>Selected Primary Scaler: StandardScaler</h3>
+          <p style="font-size: 0.87rem; color: var(--text-secondary); margin-bottom: 0;">
+            <code>StandardScaler</code> (Z-score: mean = <code>0</code>, std = <code>1</code>) is saved in <code>student_productivity_standardized.csv</code> because key behavioral features are bell-shaped and retain natural tail extremes without squashing inliers, while <code>MinMaxScaler</code> cleanly maps bounded variables to <code>[0, 1]</code> for neural networks.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Preview: Original vs StandardScaler vs MinMaxScaler -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Sample Preview (First 5 Students): Original vs. Standardized Values</h3>
+          <div class="tab-bar" id="scaler-preview-tabs">
+            <button class="tab-btn active" data-mode="original">Original (Raw Units)</button>
+            <button class="tab-btn" data-mode="standard_scaler">StandardScaler (Z-Score)</button>
+            <button class="tab-btn" data-mode="minmax_scaler">MinMaxScaler ([0, 1])</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="scaler-preview-table">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Full Before & After Statistical Properties Table -->
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Before &amp; After Statistical Comparison (All 15 Standardized Columns)</h3>
+        </div>
+        <div class="table-wrap" style="max-height: 400px; margin-bottom: 18px;">
+          <table id="scaling-compare-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Orig Mean</th>
+                <th>Orig Std</th>
+                <th>Orig Min</th>
+                <th>Orig Max</th>
+                <th>Z-Score Mean</th>
+                <th>Z-Score Std</th>
+                <th>Z-Score Min</th>
+                <th>Z-Score Max</th>
+                <th>MinMax Mean</th>
+                <th>MinMax Std</th>
+                <th>MinMax Range</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="inline-chart-box" onclick="openLightbox('charts/extra_scaling_comparison.png', 'Feature Scale Comparison: Raw vs. StandardScaler vs. MinMaxScaler', 'Side-by-side boxplots showing how StandardScaler centers features around 0 and MinMaxScaler bounds them to [0, 1].')">
+          <img src="charts/extra_scaling_comparison.png" alt="Scaling comparison boxplots" loading="lazy" />
+          <div class="inline-chart-caption">Click to enlarge: Multi-scale feature boxplots before and after scaling.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 5. DATA TRANSFORMATION -->
+    <!-- ================================================================== -->
+    <section id="transformation" class="dashboard-section">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Section 05</span>
+          <h2>Data Transformation &amp; Newly Created Features</h2>
+          <p class="section-desc">
+            Evaluating Log, Square Root, Box-Cox, and Yeo-Johnson transformations — applying transformations <strong>only</strong> where statistically justified.
+          </p>
+        </div>
+      </div>
+
+      <div class="callout callout-success">
+        <strong>Selective Transformation Policy:</strong> Across all 15 numerical columns, <strong>13 features already exhibit near-zero skewness</strong> (<code>|skewness| &le; 0.13</code>); applying Log or Square Root to them actually degrades symmetry into strong negative skew (<code>-0.80</code> to <code>-1.96</code>). Therefore, transformations were applied strictly to the two most positively skewed features: <code>gaming_hours</code> and <code>exam_score</code>.
+      </div>
+
+      <div id="applied-transform-cards" class="grid-2" style="margin-bottom: 20px;"></div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3>Transformation Method Benchmark Across All 15 Numerical Columns</h3>
+        </div>
+        <div class="table-wrap" style="max-height: 390px; margin-bottom: 18px;">
+          <table id="transform-benchmark-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>Min</th>
+                <th>Zeros</th>
+                <th>Original Skew</th>
+                <th>Log1p Skew</th>
+                <th>Sqrt Skew</th>
+                <th>Box-Cox Skew</th>
+                <th>Yeo-Johnson Skew</th>
+                <th>Decision / Applied</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="inline-chart-box" onclick="openLightbox('charts/extra_transformation_comparison.png', 'Before vs. After Power Transformation', 'Yeo-Johnson normalized gaming_hours (+0.4316 to -0.0584) and Box-Cox normalized exam_score (+0.3761 to -0.2251).')">
+          <img src="charts/extra_transformation_comparison.png" alt="Before vs after transformation histograms" loading="lazy" />
+          <div class="inline-chart-caption">Click to enlarge: Histogram + KDE shift before vs. after Yeo-Johnson and Box-Cox transformations.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Newly Created Columns During Preprocessing &amp; Encoding</h3>
+        <p style="font-size: 0.87rem; color: var(--text-secondary); margin-top: 4px;">
+          No redundant duplicate transformed columns were invented. In Step 5 (Categorical Encoding), One-Hot Encoding expanded the nominal <code>gender</code> column into three clean binary indicator columns (expanding dataset width from <code>21</code> to <code>23</code> columns in <code>student_productivity_encoded.csv</code> and <code>student_productivity_final.csv</code>):
+        </p>
+        <div class="table-wrap">
+          <table id="new-cols-table">
+            <thead>
+              <tr>
+                <th>Created Column</th>
+                <th>Source</th>
+                <th>Calculation Rule</th>
+                <th>Count of 1s</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 6. CATEGORICAL DATA ANALYSIS -->
+    <!-- ================================================================== -->
+    <section id="categorical" class="dashboard-section">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Section 06</span>
+          <h2>Categorical Data Analysis</h2>
+          <p class="section-desc">
+            Breakdown of unique categories, counts, percentages, modes, encoding strategies, and beginner-friendly interpretation across all six specified columns.
+          </p>
+        </div>
+      </div>
+
+      <div id="cat-cards-grid" class="cat-cards-grid" style="margin-bottom: 20px;"></div>
+
+      <div class="callout callout-amber" id="burnout-note-box"></div>
+
+      <div class="grid-2">
+        <div class="inline-chart-box" onclick="openLightbox('charts/bar_academic_level_count.png', 'Student Count by Academic Level', 'Even distribution across High School, Undergraduate, and Postgraduate cohorts.')">
+          <img src="charts/bar_academic_level_count.png" alt="Student count by academic level" loading="lazy" />
+          <div class="inline-chart-caption">Click to enlarge: Student Count by Academic Level</div>
+        </div>
+        <div class="inline-chart-box" onclick="openLightbox('charts/pie_internet_quality.png', 'Internet Quality Distribution', 'Balanced ~1/3 proportions across Good, Poor, and Average internet quality.')">
+          <img src="charts/pie_internet_quality.png" alt="Internet quality distribution pie chart" loading="lazy" />
+          <div class="inline-chart-caption">Click to enlarge: Internet Quality Distribution</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 7. DATA VISUALIZATIONS GALLERY -->
+    <!-- ================================================================== -->
+    <section id="visualizations" class="dashboard-section">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Section 07</span>
+          <h2>Data Visualizations Gallery (Matplotlib &amp; Seaborn)</h2>
+          <p class="section-desc">
+            All <strong>36 actual Matplotlib &amp; Seaborn visualizations</strong> generated directly from the 5,000-row dataset — click any chart to view full-screen.
+          </p>
+        </div>
+      </div>
+
+      <div class="gallery-toolbar">
+        <div class="tab-bar" id="gallery-filter-tabs"></div>
+        <input type="text" id="gallery-search" class="search-input" placeholder="Search chart title or insight..." />
+      </div>
+
+      <div id="gallery-grid" class="gallery-grid"></div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- 8. KEY INSIGHTS AND FINDINGS -->
+    <!-- ================================================================== -->
+    <section id="insights" class="dashboard-section">
+      <div class="section-header">
+        <div>
+          <span class="section-eyebrow">Section 08</span>
+          <h2>Key Insights &amp; Findings on Student Productivity</h2>
+          <p class="section-desc">
+            Empirical analysis of the 10 key lifestyle, academic, and psychological relationships driving productivity, burnout, and exam scores.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 22px; align-items: stretch;">
+        <div class="inline-chart-box" onclick="openLightbox('charts/extra_key_drivers_correlation.png', 'Key Drivers Ranked by Correlation with Productivity Score', 'Focus Index (+0.785), Study Hours (+0.638), and Mental Health (+0.631) dominate positive productivity.')">
+          <img src="charts/extra_key_drivers_correlation.png" alt="Key drivers correlation bar chart" loading="lazy" />
+          <div class="inline-chart-caption">Click to enlarge: All Features Ranked by Correlation (r) with Productivity Score</div>
+        </div>
+        <div class="panel" style="margin-bottom: 0; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <h3>Executive Takeaways at a Glance</h3>
+            <ul style="font-size: 0.9rem; color: var(--text-secondary); padding-left: 18px; display: grid; gap: 10px;">
+              <li><strong>The Big Three Productivity Drivers:</strong> <code>focus_index</code> (<strong>r = +0.7850</strong>), <code>study_hours</code> (<strong>r = +0.6380</strong>), and <code>mental_health_score</code> (<strong>r = +0.6306</strong>) explain the overwhelming majority of variance in student productivity and exam scores.</li>
+              <li><strong>Hidden Indirect Pathways Matter:</strong> Social media (<code>r = -0.0701</code> direct) strongly erodes <code>focus_index</code> (<strong>r = -0.3145</strong>), while high screen time (<code>r = -0.0083</code> direct on focus) sharply escalates <code>burnout_level</code> (<strong>r = +0.3407</strong>).</li>
+              <li><strong>Sleep Is the #1 Burnout Shield:</strong> More sleep raises productivity (<strong>r = +0.1497</strong>) and exam scores (<strong>r = +0.235</strong>) while serving as the strongest buffer against burnout (<strong>r = -0.4929</strong>).</li>
+              <li><strong>Productivity Translates Directly to Exams:</strong> <code>productivity_score</code> correlates with <code>exam_score</code> at <strong>r = +0.886</strong>, whereas <code>burnout_level</code> pulls exam scores down at <strong>r = -0.408</strong>.</li>
+            </ul>
+          </div>
+          <div id="top-drivers-pills" style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px;"></div>
+        </div>
+      </div>
+
+      <div id="insights-grid" class="insights-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div><strong>Student Productivity Dataset Analysis Dashboard</strong> &bull; Built directly from verified Python analysis outputs (N = 5,000, Seed = 42)</div>
+      <div>Outputs: <code>student_productivity_cleaned.csv</code> &bull; <code>standardized</code> &bull; <code>transformed</code> &bull; <code>encoded</code> &bull; <code>final</code></div>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Lightbox Modal -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-title">
+    <div class="lightbox-content">
+      <div class="lightbox-head">
+        <h4 id="lightbox-title">Chart Preview</h4>
+        <button class="lightbox-close" onclick="closeLightbox()">Close (Esc)</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" src="" alt="Enlarged chart preview" />
+      </div>
+      <div id="lightbox-caption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script src="dashboard_data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

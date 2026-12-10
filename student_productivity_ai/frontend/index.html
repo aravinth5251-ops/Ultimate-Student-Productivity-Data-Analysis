@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Overview Dashboard – Student Productivity AI System</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/assets/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <div class="page-title">
+            <h1>Overview Dashboard</h1>
+            <p>Live dataset KPIs, K-Means student groups &amp; supervised model evaluations</p>
+          </div>
+        </div>
+        <div class="api-pill"><span class="api-dot"></span>FastAPI Live</div>
+      </header>
+
+      <main class="content">
+        <div id="dash-status"></div>
+
+        <!-- KPI Cards -->
+        <section class="kpi-grid" id="kpi-grid"></section>
+
+        <!-- Interactive Chart.js Row -->
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Student Cluster Distribution (K = 3)</h2>
+              <span class="badge badge-indigo">Unsupervised K-Means</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="clusterDoughnutChart"></canvas>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>ML Model Performance Comparison (Test R&sup2;)</h2>
+              <span class="badge badge-green">80:20 Split + 5-Fold CV</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="modelCompareChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Model Evaluation Metrics Tables -->
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Model A: Productivity Score Evaluation</h3>
+              <span id="prod-best-badge" class="badge badge-blue">Loading...</span>
+            </div>
+            <div class="table-wrap">
+              <table id="prod-eval-table">
+                <thead>
+                  <tr>
+                    <th>Algorithm</th>
+                    <th>CV R&sup2;</th>
+                    <th>Test R&sup2;</th>
+                    <th>MAE</th>
+                    <th>MSE</th>
+                    <th>RMSE</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Model B: Exam Score Evaluation</h3>
+              <span id="exam-best-badge" class="badge badge-blue">Loading...</span>
+            </div>
+            <div class="table-wrap">
+              <table id="exam-eval-table">
+                <thead>
+                  <tr>
+                    <th>Algorithm</th>
+                    <th>CV R&sup2;</th>
+                    <th>Test R&sup2;</th>
+                    <th>MAE</th>
+                    <th>MSE</th>
+                    <th>RMSE</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Charts from Pipeline -->
+        <div class="grid-2">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>Productivity: Actual vs. Predicted</h3>
+            </div>
+            <div class="img-frame">
+              <img id="img-prod-actual" src="/assets/charts/prod_actual_vs_predicted.png" alt="Actual vs Predicted Productivity" />
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h3>PCA 2D Student Clusters</h3>
+            </div>
+            <div class="img-frame">
+              <img id="img-cluster-pca" src="/assets/charts/clustering_pca_2d.png" alt="PCA 2D Student Clusters" />
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+  <script>
+    (async function () {
+      const { apiGet, renderSidebar, showLoading, showError, esc } = window.SP_APP;
+      renderSidebar("nav-home");
+
+      const statusEl = document.getElementById("dash-status");
+      showLoading(statusEl, "Fetching live metrics from /api/dashboard...");
+
+      try {
+        const dash = await apiGet("/api/dashboard");
+        statusEl.innerHTML = "";
+
+        const k = dash.kpis;
+        const kpiCards = [
+          { label: "Total Students", val: k.total_students.toLocaleString(), sub: `${k.total_columns} raw cols / ${k.engineered_columns} engineered` },
+          { label: "Avg Productivity Score", val: k.avg_productivity.toFixed(2), sub: `Best Model: ${dash.productivity_model.selected_model}` },
+          { label: "Avg Exam Score", val: k.avg_exam_score.toFixed(2), sub: `Best Model: ${dash.exam_model.selected_model}` },
+          { label: "Avg Study Hours", val: `${k.avg_study_hours.toFixed(2)} hrs`, sub: "Daily structured study mean" },
+          { label: "Avg Sleep Hours", val: `${k.avg_sleep_hours.toFixed(2)} hrs`, sub: "Nightly sleep duration mean" },
+          { label: "Avg Focus Index", val: k.avg_focus_index.toFixed(2), sub: "Strongest positive driver" },
+          { label: "Avg Burnout Level", val: k.avg_burnout_level.toFixed(2), sub: "Continuous index (1.00–97.58)" },
+          { label: "Data Quality Status", val: "100% Clean", sub: `${k.duplicates} duplicates &bull; ${k.missing_values} missing values` },
+        ];
+        document.getElementById("kpi-grid").innerHTML = kpiCards
+          .map((c) => `
+            <div class="kpi-card">
+              <div class="kpi-label">${esc(c.label)}</div>
+              <div class="kpi-val mono">${esc(c.val)}</div>
+              <div class="kpi-sub">${c.sub}</div>
+            </div>
+          `).join("");
+
+        // Cluster Doughnut Chart
+        const profiles = dash.cluster_profiles;
+        new Chart(document.getElementById("clusterDoughnutChart"), {
+          type: "doughnut",
+          data: {
+            labels: profiles.map((p) => `${p.cluster_name} (${p.count.toLocaleString()})`),
+            datasets: [{
+              data: profiles.map((p) => p.count),
+              backgroundColor: ["#10B981", "#2563EB", "#F59E0B"],
+              borderWidth: 2,
+              borderColor: "#FFFFFF",
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: "bottom" },
+            },
+          },
+        });
+
+        // Model Performance Comparison Chart
+        const prodModels = dash.productivity_model.all_models;
+        const examMap = Object.fromEntries(dash.exam_model.all_models.map((m) => [m.model, m.test_r2]));
+        new Chart(document.getElementById("modelCompareChart"), {
+          type: "bar",
+          data: {
+            labels: prodModels.map((m) => m.model),
+            datasets: [
+              {
+                label: "Productivity Test R²",
+                data: prodModels.map((m) => m.test_r2),
+                backgroundColor: "#2563EB",
+                borderRadius: 6,
+              },
+              {
+                label: "Exam Score Test R²",
+                data: prodModels.map((m) => examMap[m.model] || 0),
+                backgroundColor: "#10B981",
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 1.0 },
+            },
+          },
+        });
+
+        // Evaluation Tables
+        function fillEvalTable(tableId, badgeId, modelObj) {
+          document.getElementById(badgeId).textContent = `Selected: ${modelObj.selected_model} (R² = ${modelObj.best_metrics.test_r2})`;
+          document.querySelector(`#${tableId} tbody`).innerHTML = modelObj.all_models
+            .slice()
+            .sort((a, b) => b.cv_r2_mean - a.cv_r2_mean)
+            .map((m) => {
+              const isBest = m.model === modelObj.selected_model;
+              return `
+                <tr style="${isBest ? "background:#eff6ff;font-weight:700;" : ""}">
+                  <td>${esc(m.model)} ${isBest ? '<span class="badge badge-green">Best</span>' : ""}</td>
+                  <td class="mono">${m.cv_r2_mean.toFixed(4)}</td>
+                  <td class="mono">${m.test_r2.toFixed(4)}</td>
+                  <td class="mono">${m.test_mae.toFixed(4)}</td>
+                  <td class="mono">${m.test_mse.toFixed(4)}</td>
+                  <td class="mono">${m.test_rmse.toFixed(4)}</td>
+                </tr>`;
+            }).join("");
+        }
+        fillEvalTable("prod-eval-table", "prod-best-badge", dash.productivity_model);
+        fillEvalTable("exam-eval-table", "exam-best-badge", dash.exam_model);
+      } catch (err) {
+        showError(statusEl, err.message);
+      }
+    })();
+  </script>
+</body>
+</html>

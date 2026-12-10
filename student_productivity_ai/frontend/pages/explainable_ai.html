@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explainable AI (SHAP) – Student Productivity AI</title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/assets/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <div class="page-title">
+            <h1>SHAP Explainable AI</h1>
+            <p>Global feature attributions &amp; individual student prediction breakdowns</p>
+          </div>
+        </div>
+        <div class="api-pill"><span class="api-dot"></span>SHAP Explainer</div>
+      </header>
+
+      <main class="content">
+        <div id="shap-status"></div>
+
+        <div class="alert alert-info">
+          <strong>Interpretation &amp; Non-Causation Guide:</strong> SHAP values measure how much each feature shifts a statistical model prediction relative to the dataset baseline. Importance does not prove real-world causation, and <code>mental_health_score</code> is a non-clinical survey rating (1–10), not a medical diagnosis.
+        </div>
+
+        <!-- Global SHAP Plots -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2>1. Global SHAP Explanations (Productivity &amp; Exam Models)</h2>
+          </div>
+          <div class="grid-2">
+            <div>
+              <h4 style="margin-top:0;">Productivity Score – SHAP Beeswarm</h4>
+              <div class="img-frame"><img src="/assets/charts/shap_prod_beeswarm.png" alt="Productivity SHAP Beeswarm" /></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Productivity Score – Mean |SHAP| Importance</h4>
+              <div class="img-frame"><img src="/assets/charts/shap_prod_bar.png" alt="Productivity SHAP Bar" /></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Exam Score – SHAP Beeswarm</h4>
+              <div class="img-frame"><img src="/assets/charts/shap_exam_beeswarm.png" alt="Exam Score SHAP Beeswarm" /></div>
+            </div>
+            <div>
+              <h4 style="margin-top:0;">Exam Score – Mean |SHAP| Importance</h4>
+              <div class="img-frame"><img src="/assets/charts/shap_exam_bar.png" alt="Exam Score SHAP Bar" /></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Individual Student SHAP Selector -->
+        <div class="panel">
+          <div class="panel-head">
+            <h2>2. Individual Student Explanation</h2>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <label for="shap-sid" style="font-size:0.85rem;font-weight:600;">Student ID:</label>
+              <input type="number" id="shap-sid" min="1" max="5000" value="1" style="width:110px;" />
+              <button id="explain-btn" class="btn btn-primary">Explain Student</button>
+            </div>
+          </div>
+
+          <div class="grid-3" id="shap-summary-cards" style="margin-bottom: 18px;"></div>
+
+          <div class="grid-2" style="margin-bottom: 18px;">
+            <div>
+              <h3>Top Contributing Features (Productivity Score)</h3>
+              <div class="chart-box" style="min-height: 320px;">
+                <canvas id="indivShapChart"></canvas>
+              </div>
+            </div>
+            <div>
+              <h3>Individual SHAP Waterfall Plot (Productivity)</h3>
+              <div class="img-frame">
+                <img id="waterfall-prod-img" src="" alt="Individual Productivity SHAP Waterfall" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <h3>Top Productivity Drivers Table</h3>
+              <div class="table-wrap">
+                <table id="shap-prod-table">
+                  <thead><tr><th>Feature</th><th>Input Value</th><th>SHAP Impact</th><th>Plain-Language Explanation</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <h3>Top Exam Score Drivers Table</h3>
+              <div class="table-wrap">
+                <table id="shap-exam-table">
+                  <thead><tr><th>Feature</th><th>Input Value</th><th>SHAP Impact</th><th>Plain-Language Explanation</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+  <script>
+    (async function () {
+      const { apiGet, renderSidebar, showLoading, showError, esc } = window.SP_APP;
+      renderSidebar("nav-shap");
+
+      const statusEl = document.getElementById("shap-status");
+      let indivChart = null;
+
+      async function loadStudentShap(id) {
+        showLoading(statusEl, `Computing SHAP feature attributions for Student #${id}...`);
+        try {
+          const res = await apiGet(`/api/shap/${id}`);
+          statusEl.innerHTML = "";
+          const ind = res.individual_shap;
+          const prod = ind.productivity_explanation;
+          const exam = ind.exam_explanation;
+
+          document.getElementById("shap-summary-cards").innerHTML = `
+            <div class="kpi-card">
+              <div class="kpi-label">Student Profile</div>
+              <div class="kpi-val mono">#${ind.student_id}</div>
+              <div class="kpi-sub">${esc(ind.student_inputs.academic_level)} &bull; Study ${ind.student_inputs.study_hours}h &bull; Sleep ${ind.student_inputs.sleep_hours}h &bull; Focus ${ind.student_inputs.focus_index}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Productivity Prediction vs. Baseline</div>
+              <div class="kpi-val mono" style="color:var(--blue);">${prod.predicted_value.toFixed(2)}</div>
+              <div class="kpi-sub">Baseline: ${prod.baseline_value.toFixed(2)} &bull; Actual: ${ind.student_inputs.productivity_score}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Exam Score Prediction vs. Baseline</div>
+              <div class="kpi-val mono" style="color:var(--emerald);">${exam.predicted_value.toFixed(2)}</div>
+              <div class="kpi-sub">Baseline: ${exam.baseline_value.toFixed(2)} &bull; Actual: ${ind.student_inputs.exam_score}</div>
+            </div>
+          `;
+
+          if (ind.charts.productivity_waterfall) {
+            document.getElementById("waterfall-prod-img").src = `/assets/charts/${ind.charts.productivity_waterfall}?t=${Date.now()}`;
+          }
+
+          const top8 = prod.top_contributors.slice(0, 8).slice().reverse();
+          if (indivChart) indivChart.destroy();
+          indivChart = new Chart(document.getElementById("indivShapChart"), {
+            type: "bar",
+            data: {
+              labels: top8.map((c) => `${c.feature} (${c.feature_value})`),
+              datasets: [{
+                label: "SHAP Contribution (pts)",
+                data: top8.map((c) => c.shap_value),
+                backgroundColor: top8.map((c) => (c.shap_value >= 0 ? "#10B981" : "#EF4444")),
+                borderRadius: 5,
+              }],
+            },
+            options: {
+              indexAxis: "y",
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+            },
+          });
+
+          function fillShapTable(tid, items) {
+            document.querySelector(`#${tid} tbody`).innerHTML = items.slice(0, 8).map((c) => {
+              const badge = c.shap_value >= 0 ? "badge-green" : "badge-rose";
+              const sign = c.shap_value >= 0 ? "+" : "";
+              return `
+                <tr>
+                  <td><code>${esc(c.feature)}</code></td>
+                  <td class="mono">${esc(c.feature_value)}</td>
+                  <td><span class="badge ${badge} mono">${sign}${c.shap_value.toFixed(2)}</span></td>
+                  <td style="white-space:normal;min-width:210px;">${esc(c.explanation)}</td>
+                </tr>`;
+            }).join("");
+          }
+          fillShapTable("shap-prod-table", prod.top_contributors);
+          fillShapTable("shap-exam-table", exam.top_contributors);
+        } catch (err) {
+          showError(statusEl, err.message);
+        }
+      }
+
+      document.getElementById("explain-btn").addEventListener("click", () => {
+        const sid = parseInt(document.getElementById("shap-sid").value, 10);
+        if (!sid || sid < 1) return showError(statusEl, "Enter a valid Student ID.");
+        loadStudentShap(sid);
+      });
+
+      await loadStudentShap(1);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,112 @@
+{
+  "selected_k": 3,
+  "selection_rationale": "K=2 achieves highest raw Silhouette (0.185), while K=3 (Silhouette=0.1258) marks the Elbow inflection and produces three clearly actionable, balanced student archetypes (~33% each) with distinct study, focus, and outcome levels.",
+  "features": [
+    "study_hours",
+    "self_study_hours",
+    "sleep_hours",
+    "screen_time_hours",
+    "exercise_minutes",
+    "focus_index",
+    "productivity_score"
+  ],
+  "k_evaluation": [
+    {
+      "k": 2,
+      "inertia": 27559.17,
+      "silhouette": 0.185
+    },
+    {
+      "k": 3,
+      "inertia": 25328.66,
+      "silhouette": 0.1258
+    },
+    {
+      "k": 4,
+      "inertia": 23436.52,
+      "silhouette": 0.1218
+    },
+    {
+      "k": 5,
+      "inertia": 21984.79,
+      "silhouette": 0.1222
+    },
+    {
+      "k": 6,
+      "inertia": 20792.01,
+      "silhouette": 0.1248
+    },
+    {
+      "k": 7,
+      "inertia": 19829.6,
+      "silhouette": 0.1206
+    },
+    {
+      "k": 8,
+      "inertia": 19028.07,
+      "silhouette": 0.1206
+    }
+  ],
+  "pca_explained_variance_ratio": [
+    0.3296,
+    0.1481
+  ],
+  "profiles": [
+    {
+      "cluster_id": 2,
+      "cluster_name": "High Productivity Group",
+      "count": 1686,
+      "percentage": 33.72,
+      "means": {
+        "study_hours": 6.08,
+        "self_study_hours": 2.36,
+        "sleep_hours": 7.3,
+        "screen_time_hours": 6.96,
+        "exercise_minutes": 82.13,
+        "focus_index": 37.94,
+        "productivity_score": 54.27,
+        "exam_score": 30.06,
+        "burnout_level": 42.54
+      }
+    },
+    {
+      "cluster_id": 1,
+      "cluster_name": "Moderate Productivity Group",
+      "count": 1646,
+      "percentage": 32.92,
+      "means": {
+        "study_hours": 4.19,
+        "self_study_hours": 3.26,
+        "sleep_hours": 6.88,
+        "screen_time_hours": 6.45,
+        "exercise_minutes": 58.71,
+        "focus_index": 30.14,
+        "productivity_score": 35.12,
+        "exam_score": 17.32,
+        "burnout_level": 46.42
+      }
+    },
+    {
+      "cluster_id": 0,
+      "cluster_name": "Improvement Opportunity Group",
+      "count": 1668,
+      "percentage": 33.36,
+      "means": {
+        "study_hours": 3.33,
+        "self_study_hours": 1.83,
+        "sleep_hours": 6.86,
+        "screen_time_hours": 7.53,
+        "exercise_minutes": 82.48,
+        "focus_index": 20.13,
+        "productivity_score": 22.2,
+        "exam_score": 8.89,
+        "burnout_level": 47.93
+      }
+    }
+  ],
+  "charts": [
+    "clustering_elbow_silhouette.png",
+    "clustering_pca_2d.png",
+    "clustering_distribution.png"
+  ]
+}

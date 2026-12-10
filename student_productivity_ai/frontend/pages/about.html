@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Project – Student Productivity AI System</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <div id="sidebar-mount"></div>
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="menu-btn" aria-label="Toggle Menu">&#9776;</button>
+          <div class="page-title">
+            <h1>About the Project &amp; System Architecture</h1>
+            <p>Technical documentation, ML methodology, anti-leakage design &amp; ethical safeguards</p>
+          </div>
+        </div>
+        <div class="api-pill"><span class="api-dot"></span>Final-Year AI System</div>
+      </header>
+
+      <main class="content">
+        <div class="panel">
+          <h2>Project Objective &amp; Problem Statement</h2>
+          <p style="color:var(--text-secondary);">
+            Student productivity and exam outcomes are shaped by complex daily behaviors — structured study hours, self-study, sleep duration, screen exposure, digital leisure, physical exercise, deadlines, and burnout. Using a <strong>5,000-record dataset</strong> across 21 original columns, this system transforms raw exploratory analysis into an integrated full-stack AI platform delivering supervised predictions, unsupervised behavioral clustering, SHAP explainability, personalized rule-based guidance, interactive What-If simulations, and automated ReportLab PDF reports.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <div class="panel">
+            <h3>End-to-End Architecture</h3>
+            <ul style="font-size:0.89rem;color:var(--text-secondary);padding-left:18px;display:grid;gap:8px;">
+              <li><strong>Preprocessing &amp; Feature Engineering:</strong> Sklearn <code>ColumnTransformer</code> (median imputation, <code>StandardScaler</code>, ordered <code>OrdinalEncoder</code>, <code>OneHotEncoder</code>) plus 7 domain-validated engineered features.</li>
+              <li><strong>Supervised Regression (Models A &amp; B):</strong> 80:20 split (<code>random_state=42</code>) + 5-fold cross-validation benchmarking Linear Regression, Decision Tree, Random Forest, Gradient Boosting, and XGBoost.</li>
+              <li><strong>Unsupervised Clustering:</strong> Standardized K-Means evaluated across K=2..8 (Elbow &amp; Silhouette) with PCA 2D projection and data-ranked profile labels.</li>
+              <li><strong>Explainable AI (SHAP):</strong> Exact <code>LinearExplainer</code> / model-appropriate SHAP attributions globally and per student with waterfall visuals.</li>
+              <li><strong>Backend &amp; Frontend:</strong> FastAPI REST API serving Joblib pipelines, ReportLab PDF downloads, and a responsive 9-page HTML/CSS/JS + Chart.js interface.</li>
+            </ul>
+          </div>
+
+          <div class="panel">
+            <h3>Anti-Leakage &amp; Responsible AI Safeguards</h3>
+            <ul style="font-size:0.89rem;color:var(--text-secondary);padding-left:18px;display:grid;gap:8px;">
+              <li><strong>Zero Target Leakage:</strong> <code>student_id</code>, <code>productivity_category</code>, and cross-target scores (<code>exam_score</code> / <code>productivity_score</code>) are strictly excluded from input feature matrices <code>X</code>.</li>
+              <li><strong>Overlap Verification:</strong> Verified empirically that <code>screen_time_hours</code> is independent of social media/gaming before constructing ratios and percentages.</li>
+              <li><strong>Non-Causation Disclaimer:</strong> Predictions and SHAP explanations reflect statistical patterns rather than guaranteed real-world causal outcomes.</li>
+              <li><strong>Non-Clinical Framing:</strong> <code>mental_health_score</code> is treated strictly as a 1–10 numerical survey input, never as a clinical or medical diagnosis.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Live Model Evaluation Summary</h3>
+            <a href="/docs" target="_blank" class="btn btn-secondary">Open FastAPI Swagger Docs (/docs)</a>
+          </div>
+          <div id="about-metrics-box"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="/script.js"></script>
+  <script>
+    (async function () {
+      const { apiGet, renderSidebar, esc } = window.SP_APP;
+      renderSidebar("nav-about");
+      try {
+        const dash = await apiGet("/api/dashboard");
+        const pm = dash.productivity_model.best_metrics;
+        const em = dash.exam_model.best_metrics;
+        document.getElementById("about-metrics-box").innerHTML = `
+          <div class="grid-2">
+            <div class="kpi-card">
+              <div class="kpi-label">Model A: Productivity Score (${esc(pm.model)})</div>
+              <div class="kpi-val mono">R&sup2; = ${pm.test_r2}</div>
+              <div class="kpi-sub">5-Fold CV R&sup2;: ${pm.cv_r2_mean} &bull; MAE: ${pm.test_mae} &bull; RMSE: ${pm.test_rmse}</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Model B: Exam Score (${esc(em.model)})</div>
+              <div class="kpi-val mono">R&sup2; = ${em.test_r2}</div>
+              <div class="kpi-sub">5-Fold CV R&sup2;: ${em.cv_r2_mean} &bull; MAE: ${em.test_mae} &bull; RMSE: ${em.test_rmse}</div>
+            </div>
+          </div>
+        `;
+      } catch (e) {
+        document.getElementById("about-metrics-box").innerHTML = `<div class="alert alert-warn">Start the FastAPI backend to load live metrics.</div>`;
+      }
+    })();
+  </script>
+</body>
+</html>

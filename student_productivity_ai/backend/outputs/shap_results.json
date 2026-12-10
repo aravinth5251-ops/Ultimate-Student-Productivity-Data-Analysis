@@ -1,0 +1,340 @@
+{
+  "productivity": {
+    "model_name": "Linear Regression",
+    "baseline_expected_value": 36.9648,
+    "sample_size": 600,
+    "top_features": [
+      {
+        "feature": "mental_health_score",
+        "mean_abs_shap": 7.5128,
+        "importance_pct": 29.61,
+        "mean_shap": -0.2019
+      },
+      {
+        "feature": "study_hours",
+        "mean_abs_shap": 4.7994,
+        "importance_pct": 18.91,
+        "mean_shap": 0.2088
+      },
+      {
+        "feature": "total_study_hours",
+        "mean_abs_shap": 3.3026,
+        "importance_pct": 13.01,
+        "mean_shap": 0.2676
+      },
+      {
+        "feature": "focus_index",
+        "mean_abs_shap": 3.1764,
+        "importance_pct": 12.52,
+        "mean_shap": 0.1626
+      },
+      {
+        "feature": "burnout_level",
+        "mean_abs_shap": 3.0584,
+        "importance_pct": 12.05,
+        "mean_shap": 0.0645
+      },
+      {
+        "feature": "self_study_hours",
+        "mean_abs_shap": 1.5633,
+        "importance_pct": 6.16,
+        "mean_shap": -0.129
+      },
+      {
+        "feature": "study_time_percentage",
+        "mean_abs_shap": 0.4761,
+        "importance_pct": 1.88,
+        "mean_shap": -0.0254
+      },
+      {
+        "feature": "part_time_job",
+        "mean_abs_shap": 0.3693,
+        "importance_pct": 1.46,
+        "mean_shap": -0.0567
+      },
+      {
+        "feature": "exercise_category",
+        "mean_abs_shap": 0.1475,
+        "importance_pct": 0.58,
+        "mean_shap": 0.0098
+      },
+      {
+        "feature": "upcoming_deadline",
+        "mean_abs_shap": 0.1459,
+        "importance_pct": 0.57,
+        "mean_shap": -0.0005
+      },
+      {
+        "feature": "online_classes_hours",
+        "mean_abs_shap": 0.1269,
+        "importance_pct": 0.5,
+        "mean_shap": -0.0076
+      },
+      {
+        "feature": "caffeine_intake_mg",
+        "mean_abs_shap": 0.1167,
+        "importance_pct": 0.46,
+        "mean_shap": -0.0024
+      },
+      {
+        "feature": "internet_quality",
+        "mean_abs_shap": 0.1054,
+        "importance_pct": 0.42,
+        "mean_shap": 0.0119
+      },
+      {
+        "feature": "sleep_category",
+        "mean_abs_shap": 0.0873,
+        "importance_pct": 0.34,
+        "mean_shap": 0.0217
+      },
+      {
+        "feature": "social_media_hours",
+        "mean_abs_shap": 0.0852,
+        "importance_pct": 0.34,
+        "mean_shap": 0.0061
+      },
+      {
+        "feature": "gaming_hours",
+        "mean_abs_shap": 0.0772,
+        "importance_pct": 0.3,
+        "mean_shap": 0.0026
+      },
+      {
+        "feature": "exercise_minutes",
+        "mean_abs_shap": 0.0527,
+        "importance_pct": 0.21,
+        "mean_shap": -0.005
+      },
+      {
+        "feature": "screen_time_hours",
+        "mean_abs_shap": 0.0392,
+        "importance_pct": 0.15,
+        "mean_shap": 0.0035
+      },
+      {
+        "feature": "study_screen_ratio",
+        "mean_abs_shap": 0.0341,
+        "importance_pct": 0.13,
+        "mean_shap": 0.0043
+      },
+      {
+        "feature": "sleep_hours",
+        "mean_abs_shap": 0.0239,
+        "importance_pct": 0.09,
+        "mean_shap": -0.0059
+      },
+      {
+        "feature": "digital_distraction_hours",
+        "mean_abs_shap": 0.0237,
+        "importance_pct": 0.09,
+        "mean_shap": 0.0008
+      },
+      {
+        "feature": "age",
+        "mean_abs_shap": 0.0197,
+        "importance_pct": 0.08,
+        "mean_shap": 0.0008
+      },
+      {
+        "feature": "gender_Female",
+        "mean_abs_shap": 0.0148,
+        "importance_pct": 0.06,
+        "mean_shap": 0.0008
+      },
+      {
+        "feature": "gender_Male",
+        "mean_abs_shap": 0.0091,
+        "importance_pct": 0.04,
+        "mean_shap": 0.0005
+      },
+      {
+        "feature": "gender_Other",
+        "mean_abs_shap": 0.0056,
+        "importance_pct": 0.02,
+        "mean_shap": -0.0
+      },
+      {
+        "feature": "academic_level",
+        "mean_abs_shap": 0.0029,
+        "importance_pct": 0.01,
+        "mean_shap": 0.0
+      }
+    ],
+    "charts": {
+      "beeswarm": "shap_prod_beeswarm.png",
+      "bar": "shap_prod_bar.png"
+    }
+  },
+  "exam": {
+    "model_name": "Linear Regression",
+    "baseline_expected_value": 18.6703,
+    "sample_size": 600,
+    "top_features": [
+      {
+        "feature": "mental_health_score",
+        "mean_abs_shap": 3.6319,
+        "importance_pct": 16.81,
+        "mean_shap": -0.0976
+      },
+      {
+        "feature": "focus_index",
+        "mean_abs_shap": 3.5556,
+        "importance_pct": 16.45,
+        "mean_shap": 0.182
+      },
+      {
+        "feature": "burnout_level",
+        "mean_abs_shap": 3.5503,
+        "importance_pct": 16.43,
+        "mean_shap": 0.0749
+      },
+      {
+        "feature": "study_hours",
+        "mean_abs_shap": 2.9342,
+        "importance_pct": 13.58,
+        "mean_shap": 0.1277
+      },
+      {
+        "feature": "total_study_hours",
+        "mean_abs_shap": 2.343,
+        "importance_pct": 10.84,
+        "mean_shap": 0.1898
+      },
+      {
+        "feature": "study_time_percentage",
+        "mean_abs_shap": 2.2772,
+        "importance_pct": 10.54,
+        "mean_shap": -0.1214
+      },
+      {
+        "feature": "sleep_hours",
+        "mean_abs_shap": 0.6061,
+        "importance_pct": 2.8,
+        "mean_shap": -0.1497
+      },
+      {
+        "feature": "online_classes_hours",
+        "mean_abs_shap": 0.4514,
+        "importance_pct": 2.09,
+        "mean_shap": -0.027
+      },
+      {
+        "feature": "self_study_hours",
+        "mean_abs_shap": 0.3569,
+        "importance_pct": 1.65,
+        "mean_shap": -0.0295
+      },
+      {
+        "feature": "digital_distraction_hours",
+        "mean_abs_shap": 0.3376,
+        "importance_pct": 1.56,
+        "mean_shap": 0.0116
+      },
+      {
+        "feature": "social_media_hours",
+        "mean_abs_shap": 0.277,
+        "importance_pct": 1.28,
+        "mean_shap": 0.0197
+      },
+      {
+        "feature": "gaming_hours",
+        "mean_abs_shap": 0.1706,
+        "importance_pct": 0.79,
+        "mean_shap": -0.0057
+      },
+      {
+        "feature": "upcoming_deadline",
+        "mean_abs_shap": 0.1616,
+        "importance_pct": 0.75,
+        "mean_shap": -0.0005
+      },
+      {
+        "feature": "screen_time_hours",
+        "mean_abs_shap": 0.15,
+        "importance_pct": 0.69,
+        "mean_shap": -0.0132
+      },
+      {
+        "feature": "study_screen_ratio",
+        "mean_abs_shap": 0.147,
+        "importance_pct": 0.68,
+        "mean_shap": 0.0187
+      },
+      {
+        "feature": "part_time_job",
+        "mean_abs_shap": 0.1341,
+        "importance_pct": 0.62,
+        "mean_shap": -0.0206
+      },
+      {
+        "feature": "sleep_category",
+        "mean_abs_shap": 0.1312,
+        "importance_pct": 0.61,
+        "mean_shap": 0.0326
+      },
+      {
+        "feature": "gender_Other",
+        "mean_abs_shap": 0.0947,
+        "importance_pct": 0.44,
+        "mean_shap": 0.0007
+      },
+      {
+        "feature": "gender_Female",
+        "mean_abs_shap": 0.0894,
+        "importance_pct": 0.41,
+        "mean_shap": -0.0047
+      },
+      {
+        "feature": "exercise_category",
+        "mean_abs_shap": 0.0642,
+        "importance_pct": 0.3,
+        "mean_shap": 0.0043
+      },
+      {
+        "feature": "exercise_minutes",
+        "mean_abs_shap": 0.0564,
+        "importance_pct": 0.26,
+        "mean_shap": 0.0054
+      },
+      {
+        "feature": "academic_level",
+        "mean_abs_shap": 0.0422,
+        "importance_pct": 0.2,
+        "mean_shap": -0.0003
+      },
+      {
+        "feature": "caffeine_intake_mg",
+        "mean_abs_shap": 0.0236,
+        "importance_pct": 0.11,
+        "mean_shap": -0.0005
+      },
+      {
+        "feature": "age",
+        "mean_abs_shap": 0.0128,
+        "importance_pct": 0.06,
+        "mean_shap": -0.0006
+      },
+      {
+        "feature": "gender_Male",
+        "mean_abs_shap": 0.0102,
+        "importance_pct": 0.05,
+        "mean_shap": 0.0006
+      },
+      {
+        "feature": "internet_quality",
+        "mean_abs_shap": 0.0028,
+        "importance_pct": 0.01,
+        "mean_shap": 0.0003
+      }
+    ],
+    "charts": {
+      "beeswarm": "shap_exam_beeswarm.png",
+      "bar": "shap_exam_bar.png"
+    }
+  },
+  "notes": {
+    "causation_disclaimer": "SHAP values quantify how much each input feature shifts the trained model's statistical prediction relative to the dataset baseline; feature importance does not prove real-world causation.",
+    "mental_health_note": "mental_health_score is a self-reported numerical survey score (1-10) in the dataset and must not be interpreted as a clinical or medical diagnosis."
+  }
+}
